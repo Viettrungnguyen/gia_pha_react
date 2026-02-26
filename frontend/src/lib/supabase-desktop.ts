@@ -8,13 +8,13 @@
  * @updated 2026-02-26
  */
 
-import { createDesktopAuth, DESKTOP_USER_ID } from './supabase-desktop-auth';
-import { createDesktopStorage } from './supabase-desktop-storage';
+import { createDesktopAuth, DESKTOP_USER_ID } from "./supabase-desktop-auth";
+import { createDesktopStorage } from "./supabase-desktop-storage";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 interface Filter {
-  type: 'eq' | 'in' | 'is' | 'ilike' | 'not' | 'or';
+  type: "eq" | "in" | "is" | "ilike" | "not" | "or";
   column?: string;
   value?: unknown;
   // For .not(): operator + value
@@ -25,7 +25,7 @@ interface Filter {
 
 interface QueryPayload {
   table: string;
-  method: 'select' | 'insert' | 'update' | 'delete';
+  method: "select" | "insert" | "update" | "delete";
   columns?: string;
   body?: Record<string, unknown> | Record<string, unknown>[];
   filters: Filter[];
@@ -46,7 +46,11 @@ interface SupabaseResponse<T = unknown> {
 class DesktopQueryBuilder {
   private payload: QueryPayload;
 
-  constructor(table: string, method: QueryPayload['method'], bodyOrColumns?: unknown) {
+  constructor(
+    table: string,
+    method: QueryPayload["method"],
+    bodyOrColumns?: unknown,
+  ) {
     this.payload = {
       table,
       method,
@@ -54,46 +58,46 @@ class DesktopQueryBuilder {
       order: [],
     };
 
-    if (method === 'select') {
-      this.payload.columns = (bodyOrColumns as string) || '*';
-    } else if (method === 'insert' || method === 'update') {
+    if (method === "select") {
+      this.payload.columns = (bodyOrColumns as string) || "*";
+    } else if (method === "insert" || method === "update") {
       this.payload.body = bodyOrColumns as Record<string, unknown>;
     }
   }
 
   select(columns?: string): this {
     // Used after .insert() or .update() to return the row
-    this.payload.columns = columns || '*';
+    this.payload.columns = columns || "*";
     return this;
   }
 
   eq(column: string, value: unknown): this {
-    this.payload.filters.push({ type: 'eq', column, value });
+    this.payload.filters.push({ type: "eq", column, value });
     return this;
   }
 
   in(column: string, values: unknown[]): this {
-    this.payload.filters.push({ type: 'in', column, value: values });
+    this.payload.filters.push({ type: "in", column, value: values });
     return this;
   }
 
   is(column: string, value: null): this {
-    this.payload.filters.push({ type: 'is', column, value });
+    this.payload.filters.push({ type: "is", column, value });
     return this;
   }
 
   ilike(column: string, pattern: string): this {
-    this.payload.filters.push({ type: 'ilike', column, value: pattern });
+    this.payload.filters.push({ type: "ilike", column, value: pattern });
     return this;
   }
 
   not(column: string, operator: string, value: unknown): this {
-    this.payload.filters.push({ type: 'not', column, operator, value });
+    this.payload.filters.push({ type: "not", column, operator, value });
     return this;
   }
 
   or(condition: string): this {
-    this.payload.filters.push({ type: 'or', condition });
+    this.payload.filters.push({ type: "or", condition });
     return this;
   }
 
@@ -122,7 +126,9 @@ class DesktopQueryBuilder {
   }
 
   then<TResult1 = SupabaseResponse, TResult2 = never>(
-    onfulfilled?: ((value: SupabaseResponse) => TResult1 | PromiseLike<TResult1>) | null,
+    onfulfilled?:
+      | ((value: SupabaseResponse) => TResult1 | PromiseLike<TResult1>)
+      | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
     return this.execute().then(onfulfilled, onrejected);
@@ -130,9 +136,9 @@ class DesktopQueryBuilder {
 
   private async execute(): Promise<SupabaseResponse> {
     try {
-      const response = await fetch('/api/desktop-db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/desktop-db", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(this.payload),
       });
 
@@ -141,7 +147,10 @@ class DesktopQueryBuilder {
     } catch (err) {
       return {
         data: null,
-        error: { message: err instanceof Error ? err.message : 'Desktop DB request failed' },
+        error: {
+          message:
+            err instanceof Error ? err.message : "Desktop DB request failed",
+        },
       };
     }
   }
@@ -160,27 +169,27 @@ function createDesktopSupabaseClient() {
     from(table: string) {
       return {
         select(columns?: string) {
-          return new DesktopQueryBuilder(table, 'select', columns);
+          return new DesktopQueryBuilder(table, "select", columns);
         },
         insert(data: Record<string, unknown> | Record<string, unknown>[]) {
-          return new DesktopQueryBuilder(table, 'insert', data);
+          return new DesktopQueryBuilder(table, "insert", data);
         },
         update(data: Record<string, unknown>) {
-          return new DesktopQueryBuilder(table, 'update', data);
+          return new DesktopQueryBuilder(table, "update", data);
         },
         delete() {
-          return new DesktopQueryBuilder(table, 'delete');
+          return new DesktopQueryBuilder(table, "delete");
         },
       };
     },
 
     async rpc(functionName: string, params?: Record<string, unknown>) {
       try {
-        const response = await fetch('/api/desktop-db', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/desktop-db", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            method: 'rpc',
+            method: "rpc",
             functionName,
             params: params || {},
           }),
@@ -190,7 +199,9 @@ function createDesktopSupabaseClient() {
       } catch (err) {
         return {
           data: null,
-          error: { message: err instanceof Error ? err.message : 'RPC call failed' },
+          error: {
+            message: err instanceof Error ? err.message : "RPC call failed",
+          },
         };
       }
     },

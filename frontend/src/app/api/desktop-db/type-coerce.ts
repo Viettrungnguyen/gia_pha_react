@@ -7,16 +7,16 @@
  * @updated 2026-02-26
  */
 
-import { randomUUID } from 'crypto';
+import { randomUUID } from "crypto";
 
 /** Columns that are BOOLEAN in PostgreSQL but INTEGER 0/1 in SQLite */
 const BOOLEAN_COLUMNS: Record<string, Set<string>> = {
-  people: new Set(['is_living', 'is_patrilineal']),
-  events: new Set(['recurring']),
-  media: new Set(['is_primary']),
-  achievements: new Set(['is_featured']),
-  clan_articles: new Set(['is_featured']),
-  cau_duong_pools: new Set(['is_active']),
+  people: new Set(["is_living", "is_patrilineal"]),
+  events: new Set(["recurring"]),
+  media: new Set(["is_primary"]),
+  achievements: new Set(["is_featured"]),
+  clan_articles: new Set(["is_featured"]),
+  cau_duong_pools: new Set(["is_active"]),
 };
 
 /** Check if a column is boolean for a given table */
@@ -26,7 +26,7 @@ export function isBooleanColumn(table: string, column: string): boolean {
 
 /** Columns that are JSONB in PostgreSQL but TEXT in SQLite */
 const JSON_COLUMNS: Record<string, Set<string>> = {
-  contributions: new Set(['changes']),
+  contributions: new Set(["changes"]),
 };
 
 /** Convert a row from SQLite types to PostgreSQL-like types */
@@ -41,7 +41,7 @@ export function coerceRowFromSqlite(
   for (const [key, value] of Object.entries(row)) {
     if (boolCols?.has(key)) {
       result[key] = value === 1 || value === true;
-    } else if (jsonCols?.has(key) && typeof value === 'string') {
+    } else if (jsonCols?.has(key) && typeof value === "string") {
       try {
         result[key] = JSON.parse(value);
       } catch {
@@ -66,7 +66,11 @@ export function coerceDataToSqlite(
   for (const [key, value] of Object.entries(data)) {
     if (boolCols?.has(key)) {
       result[key] = value ? 1 : 0;
-    } else if (jsonCols?.has(key) && typeof value === 'object' && value !== null) {
+    } else if (
+      jsonCols?.has(key) &&
+      typeof value === "object" &&
+      value !== null
+    ) {
       result[key] = JSON.stringify(value);
     } else {
       result[key] = value;

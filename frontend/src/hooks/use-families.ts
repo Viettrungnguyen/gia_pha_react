@@ -6,9 +6,9 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getFamilies,
   getFamily,
@@ -20,18 +20,18 @@ import {
   getPersonRelations,
   addPersonToParentFamily,
   createSpouseFamily,
-} from '@/lib/supabase-data';
-import type { Family } from '@/types';
+} from "@/lib/supabase-data";
+import type { Family } from "@/types";
 
 // Query keys
 export const familyKeys = {
-  all: ['families'] as const,
-  lists: () => [...familyKeys.all, 'list'] as const,
-  details: () => [...familyKeys.all, 'detail'] as const,
+  all: ["families"] as const,
+  lists: () => [...familyKeys.all, "list"] as const,
+  details: () => [...familyKeys.all, "detail"] as const,
   detail: (id: string) => [...familyKeys.details(), id] as const,
-  children: (id: string) => [...familyKeys.all, 'children', id] as const,
-  relations: (id: string) => [...familyKeys.all, 'relations', id] as const,
-  tree: () => ['tree'] as const,
+  children: (id: string) => [...familyKeys.all, "children", id] as const,
+  relations: (id: string) => [...familyKeys.all, "relations", id] as const,
+  tree: () => ["tree"] as const,
 };
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
@@ -71,9 +71,9 @@ export function useTreeData() {
 
 export function useCreateFamily() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: (input: Omit<Family, 'id' | 'created_at' | 'updated_at'>) => 
+    mutationFn: (input: Omit<Family, "id" | "created_at" | "updated_at">) =>
       createFamily(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: familyKeys.all });
@@ -84,15 +84,21 @@ export function useCreateFamily() {
 
 export function useAddChildToFamily() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: ({ familyId, personId, sortOrder }: { 
-      familyId: string; 
-      personId: string; 
+    mutationFn: ({
+      familyId,
+      personId,
+      sortOrder,
+    }: {
+      familyId: string;
+      personId: string;
       sortOrder: number;
     }) => addChildToFamily(familyId, personId, sortOrder),
     onSuccess: (_, { familyId }) => {
-      queryClient.invalidateQueries({ queryKey: familyKeys.children(familyId) });
+      queryClient.invalidateQueries({
+        queryKey: familyKeys.children(familyId),
+      });
       queryClient.invalidateQueries({ queryKey: familyKeys.tree() });
     },
   });
@@ -102,10 +108,17 @@ export function useRemoveChildFromFamily() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ familyId, personId }: { familyId: string; personId: string }) =>
-      removeChildFromFamily(familyId, personId),
+    mutationFn: ({
+      familyId,
+      personId,
+    }: {
+      familyId: string;
+      personId: string;
+    }) => removeChildFromFamily(familyId, personId),
     onSuccess: (_, { familyId }) => {
-      queryClient.invalidateQueries({ queryKey: familyKeys.children(familyId) });
+      queryClient.invalidateQueries({
+        queryKey: familyKeys.children(familyId),
+      });
       queryClient.invalidateQueries({ queryKey: familyKeys.tree() });
     },
   });
@@ -174,7 +187,9 @@ export function useAddChildToFamilyMutation(personId?: string) {
       queryClient.invalidateQueries({ queryKey: familyKeys.all });
       queryClient.invalidateQueries({ queryKey: familyKeys.tree() });
       if (personId) {
-        queryClient.invalidateQueries({ queryKey: familyKeys.relations(personId) });
+        queryClient.invalidateQueries({
+          queryKey: familyKeys.relations(personId),
+        });
       }
     },
   });

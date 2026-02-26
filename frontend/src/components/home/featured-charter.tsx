@@ -6,19 +6,25 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowRight, BookOpen } from 'lucide-react';
-import { useFeaturedArticles } from '@/hooks/use-clan-articles';
+import Link from "next/link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { useFeaturedArticles } from "@/hooks/use-clan-articles";
 
 const categoryLabels: Record<string, string> = {
-  gia_huan: 'Gia huấn',
-  quy_uoc: 'Quy ước',
-  loi_dan: 'Lời dặn',
+  gia_huan: "Gia huấn",
+  quy_uoc: "Quy ước",
+  loi_dan: "Lời dặn",
 };
 
 export function FeaturedCharter() {
@@ -48,7 +54,10 @@ export function FeaturedCharter() {
       <CardContent>
         <div className="space-y-4">
           {articles.slice(0, 3).map((article) => (
-            <div key={article.id} className="border-l-2 border-emerald-500 pl-4">
+            <div
+              key={article.id}
+              className="border-l-2 border-emerald-500 pl-4"
+            >
               <div className="flex items-center gap-2 mb-1">
                 <h4 className="font-medium text-sm">{article.title}</h4>
                 <Badge variant="outline" className="text-xs">

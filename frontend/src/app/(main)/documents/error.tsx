@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { RouteError } from '@/components/shared/route-error';
+import { RouteError } from "@/components/shared/route-error";
 
 export default function DocumentsError({
   error,

@@ -7,7 +7,7 @@
  * @updated 2026-02-26
  */
 
-import type { Database } from 'sql.js';
+import type { Database } from "sql.js";
 
 /**
  * Check if target_id is in the subtree rooted at root_id.
@@ -25,10 +25,10 @@ function isPersonInSubtree(
   const queue = [rootId];
 
   const familyStmt = db.prepare(
-    'SELECT id FROM families WHERE father_id = ? OR mother_id = ?'
+    "SELECT id FROM families WHERE father_id = ? OR mother_id = ?",
   );
   const childStmt = db.prepare(
-    'SELECT person_id FROM children WHERE family_id = ?'
+    "SELECT person_id FROM children WHERE family_id = ?",
   );
 
   try {
@@ -78,11 +78,14 @@ export function handleRpc(
   params: Record<string, unknown>,
 ): RpcResult {
   switch (functionName) {
-    case 'is_person_in_subtree': {
+    case "is_person_in_subtree": {
       const rootId = params.root_id as string;
       const targetId = params.target_id as string;
       if (!rootId || !targetId) {
-        return { data: null, error: { message: 'Missing root_id or target_id' } };
+        return {
+          data: null,
+          error: { message: "Missing root_id or target_id" },
+        };
       }
       const result = isPersonInSubtree(db, rootId, targetId);
       return { data: result, error: null };

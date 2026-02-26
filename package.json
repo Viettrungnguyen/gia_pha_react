@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "pnpm": "^10.30.3",
+    "pretty": "prettier --write \"./**/*.{js,jsx,mjs,cjs,ts,tsx,json}\""
+  }
+}

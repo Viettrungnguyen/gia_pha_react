@@ -6,17 +6,17 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useTreeData } from '@/hooks/use-families';
-import { generateBookData } from '@/lib/book-generator';
-import type { BookChapter, BookPerson } from '@/lib/book-generator';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, Printer, User, Users, Heart } from 'lucide-react';
+import Link from "next/link";
+import { useTreeData } from "@/hooks/use-families";
+import { generateBookData } from "@/lib/book-generator";
+import type { BookChapter, BookPerson } from "@/lib/book-generator";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowLeft, Printer, User, Users, Heart } from "lucide-react";
 
 function PersonEntry({ entry }: { entry: BookPerson }) {
   const { person, father, mother, spouses, children, zodiacYear } = entry;
@@ -24,15 +24,19 @@ function PersonEntry({ entry }: { entry: BookPerson }) {
   return (
     <div className="book-person py-4">
       <div className="flex items-start gap-3">
-        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
-          person.gender === 1 ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'
-        }`}>
-          {person.gender === 1 ? '♂' : '♀'}
+        <div
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
+            person.gender === 1
+              ? "bg-blue-100 text-blue-800"
+              : "bg-pink-100 text-pink-800"
+          }`}
+        >
+          {person.gender === 1 ? "♂" : "♀"}
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-semibold text-base">
             {person.display_name}
-            {!person.is_living && ' †'}
+            {!person.is_living && " †"}
           </h4>
 
           <div className="text-sm text-muted-foreground space-y-0.5 mt-1">
@@ -57,7 +61,8 @@ function PersonEntry({ entry }: { entry: BookPerson }) {
             {(father || mother) && (
               <p className="flex items-center gap-1">
                 <Users className="h-3 w-3" />
-                Cha mẹ: {father?.display_name || '?'} & {mother?.display_name || '?'}
+                Cha mẹ: {father?.display_name || "?"} &{" "}
+                {mother?.display_name || "?"}
               </p>
             )}
 
@@ -65,7 +70,8 @@ function PersonEntry({ entry }: { entry: BookPerson }) {
             {spouses.length > 0 && (
               <p className="flex items-center gap-1">
                 <Heart className="h-3 w-3" />
-                {person.gender === 1 ? 'Vợ' : 'Chồng'}: {spouses.map(s => s.display_name).join(', ')}
+                {person.gender === 1 ? "Vợ" : "Chồng"}:{" "}
+                {spouses.map((s) => s.display_name).join(", ")}
               </p>
             )}
 
@@ -74,7 +80,8 @@ function PersonEntry({ entry }: { entry: BookPerson }) {
               <p className="flex items-start gap-1">
                 <User className="h-3 w-3 mt-0.5" />
                 <span>
-                  Con ({children.length}): {children.map(c => c.display_name).join(', ')}
+                  Con ({children.length}):{" "}
+                  {children.map((c) => c.display_name).join(", ")}
                 </span>
               </p>
             )}
@@ -91,7 +98,10 @@ function PersonEntry({ entry }: { entry: BookPerson }) {
 }
 
 function ChapterSection({ chapter }: { chapter: BookChapter }) {
-  const totalPeople = chapter.branches.reduce((sum, b) => sum + b.people.length, 0);
+  const totalPeople = chapter.branches.reduce(
+    (sum, b) => sum + b.people.length,
+    0,
+  );
 
   return (
     <section className="book-chapter">
@@ -137,7 +147,7 @@ export default function BookPage() {
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-destructive mb-4">
-              {error ? `Lỗi: ${error.message}` : 'Không có dữ liệu'}
+              {error ? `Lỗi: ${error.message}` : "Không có dữ liệu"}
             </p>
             <Button asChild variant="outline">
               <Link href="/documents">
@@ -154,7 +164,7 @@ export default function BookPage() {
   const chapters = generateBookData(treeData);
   const totalPeople = chapters.reduce(
     (sum, ch) => sum + ch.branches.reduce((s, b) => s + b.people.length, 0),
-    0
+    0,
   );
 
   return (
@@ -188,8 +198,10 @@ export default function BookPage() {
           </p>
           <Separator className="max-w-xs mx-auto" />
           <div className="mt-6 text-sm text-muted-foreground space-y-1">
-            <p>{totalPeople} thành viên · {chapters.length} đời</p>
-            <p>Xuất bản: {new Date().toLocaleDateString('vi-VN')}</p>
+            <p>
+              {totalPeople} thành viên · {chapters.length} đời
+            </p>
+            <p>Xuất bản: {new Date().toLocaleDateString("vi-VN")}</p>
           </div>
         </div>
 
@@ -198,9 +210,15 @@ export default function BookPage() {
           <h2 className="text-lg font-bold mb-3">Mục lục</h2>
           <div className="space-y-1">
             {chapters.map((ch) => {
-              const count = ch.branches.reduce((s, b) => s + b.people.length, 0);
+              const count = ch.branches.reduce(
+                (s, b) => s + b.people.length,
+                0,
+              );
               return (
-                <div key={ch.generation} className="flex justify-between text-sm border-b border-dotted pb-1">
+                <div
+                  key={ch.generation}
+                  className="flex justify-between text-sm border-b border-dotted pb-1"
+                >
                   <span>{ch.title}</span>
                   <span className="text-muted-foreground">{count} người</span>
                 </div>

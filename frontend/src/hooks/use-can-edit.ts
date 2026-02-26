@@ -11,31 +11,32 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/components/auth/auth-provider';
-import { checkPersonInSubtree } from '@/lib/supabase-data';
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/components/auth/auth-provider";
+import { checkPersonInSubtree } from "@/lib/supabase-data";
 
 export function useCanEditPerson(personId: string | undefined) {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['canEdit', profile?.user_id, personId],
+    queryKey: ["canEdit", profile?.user_id, personId],
     queryFn: async (): Promise<boolean> => {
       if (!profile || !personId) return false;
 
       // Admin: full access
-      if (profile.role === 'admin') return true;
+      if (profile.role === "admin") return true;
 
       // Editor with no subtree restriction: global access
-      if (profile.role === 'editor' && !profile.edit_root_person_id) return true;
+      if (profile.role === "editor" && !profile.edit_root_person_id)
+        return true;
 
       // Any role: user can edit their own linked person's record
       if (profile.linked_person === personId) return true;
 
       // Editor with subtree restriction: check if person is in their subtree
-      if (profile.role === 'editor' && profile.edit_root_person_id) {
+      if (profile.role === "editor" && profile.edit_root_person_id) {
         return checkPersonInSubtree(profile.edit_root_person_id, personId);
       }
 

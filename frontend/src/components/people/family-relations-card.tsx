@@ -6,32 +6,32 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { toast } from 'sonner';
+import { useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
 import {
   usePersonRelations,
   useCreateSpouseFamily,
   useAddChildToFamilyMutation,
-} from '@/hooks/use-families';
-import { useSearchPeople, useCreatePerson } from '@/hooks/use-people';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/hooks/use-families";
+import { useSearchPeople, useCreatePerson } from "@/hooks/use-people";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, Plus, Search, UserPlus } from 'lucide-react';
-import type { Person, PersonRelations } from '@/types';
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Users, Plus, Search, UserPlus } from "lucide-react";
+import type { Person, PersonRelations } from "@/types";
 
 // ─── PersonLink ───────────────────────────────────────────────────────────────
 
@@ -44,8 +44,8 @@ function PersonLink({ person }: { person: Person }) {
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium ${
           person.gender === 1
-            ? 'bg-blue-100 text-blue-700'
-            : 'bg-pink-100 text-pink-700'
+            ? "bg-blue-100 text-blue-700"
+            : "bg-pink-100 text-pink-700"
         }`}
       >
         {person.display_name.slice(-1)}
@@ -54,9 +54,13 @@ function PersonLink({ person }: { person: Person }) {
         {person.display_name}
       </span>
       {person.birth_year && (
-        <span className="text-xs text-muted-foreground">({person.birth_year})</span>
+        <span className="text-xs text-muted-foreground">
+          ({person.birth_year})
+        </span>
       )}
-      {!person.is_living && <span className="text-xs text-muted-foreground">†</span>}
+      {!person.is_living && (
+        <span className="text-xs text-muted-foreground">†</span>
+      )}
     </Link>
   );
 }
@@ -83,9 +87,9 @@ function QuickPersonForm({
   onSubmit,
   isLoading,
 }: QuickPersonFormProps) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
   const [gender, setGender] = useState<1 | 2>(defaultGender);
-  const [birthYear, setBirthYear] = useState('');
+  const [birthYear, setBirthYear] = useState("");
   const [generation, setGeneration] = useState(defaultGeneration);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,8 +124,8 @@ function QuickPersonForm({
               onClick={() => setGender(1)}
               className={`flex-1 py-1.5 rounded text-sm border ${
                 gender === 1
-                  ? 'bg-blue-50 border-blue-400 text-blue-700 font-medium'
-                  : 'border-muted-foreground/30'
+                  ? "bg-blue-50 border-blue-400 text-blue-700 font-medium"
+                  : "border-muted-foreground/30"
               }`}
             >
               Nam
@@ -131,8 +135,8 @@ function QuickPersonForm({
               onClick={() => setGender(2)}
               className={`flex-1 py-1.5 rounded text-sm border ${
                 gender === 2
-                  ? 'bg-pink-50 border-pink-400 text-pink-700 font-medium'
-                  : 'border-muted-foreground/30'
+                  ? "bg-pink-50 border-pink-400 text-pink-700 font-medium"
+                  : "border-muted-foreground/30"
               }`}
             >
               Nữ
@@ -161,8 +165,12 @@ function QuickPersonForm({
           onChange={(e) => setGeneration(Number(e.target.value))}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={isLoading || !name.trim()}>
-        {isLoading ? 'Đang lưu...' : 'Lưu'}
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={isLoading || !name.trim()}
+      >
+        {isLoading ? "Đang lưu..." : "Lưu"}
       </Button>
     </form>
   );
@@ -176,8 +184,12 @@ interface PersonSearchSelectProps {
   isLoading: boolean;
 }
 
-function PersonSearchSelect({ excludeIds = [], onSelect, isLoading }: PersonSearchSelectProps) {
-  const [query, setQuery] = useState('');
+function PersonSearchSelect({
+  excludeIds = [],
+  onSelect,
+  isLoading,
+}: PersonSearchSelectProps) {
+  const [query, setQuery] = useState("");
   const { data: results, isFetching } = useSearchPeople(query);
 
   const filtered = (results || []).filter((p) => !excludeIds.includes(p.id));
@@ -193,7 +205,9 @@ function PersonSearchSelect({ excludeIds = [], onSelect, isLoading }: PersonSear
           className="pl-9"
         />
       </div>
-      {isFetching && <p className="text-sm text-muted-foreground">Đang tìm...</p>}
+      {isFetching && (
+        <p className="text-sm text-muted-foreground">Đang tìm...</p>
+      )}
       {!isFetching && query.length >= 2 && filtered.length === 0 && (
         <p className="text-sm text-muted-foreground">Không tìm thấy kết quả</p>
       )}
@@ -208,7 +222,9 @@ function PersonSearchSelect({ excludeIds = [], onSelect, isLoading }: PersonSear
           >
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${
-                person.gender === 1 ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'
+                person.gender === 1
+                  ? "bg-blue-100 text-blue-700"
+                  : "bg-pink-100 text-pink-700"
               }`}
             >
               {person.display_name.slice(-1)}
@@ -216,7 +232,8 @@ function PersonSearchSelect({ excludeIds = [], onSelect, isLoading }: PersonSear
             <div>
               <p className="text-sm font-medium">{person.display_name}</p>
               <p className="text-xs text-muted-foreground">
-                Đời {person.generation}{person.birth_year ? ` · ${person.birth_year}` : ''}
+                Đời {person.generation}
+                {person.birth_year ? ` · ${person.birth_year}` : ""}
               </p>
             </div>
           </button>
@@ -228,7 +245,7 @@ function PersonSearchSelect({ excludeIds = [], onSelect, isLoading }: PersonSear
 
 // ─── AddRelationDialog ────────────────────────────────────────────────────────
 
-type DialogMode = 'spouse' | 'child';
+type DialogMode = "spouse" | "child";
 
 interface AddRelationDialogProps {
   open: boolean;
@@ -247,21 +264,22 @@ function AddRelationDialog({
   targetFamilyId,
   onSuccess,
 }: AddRelationDialogProps) {
-  const [tab, setTab] = useState<'new' | 'existing'>('new');
+  const [tab, setTab] = useState<"new" | "existing">("new");
   const [isSaving, setIsSaving] = useState(false);
   const createPersonMutation = useCreatePerson();
   const createSpouseFamilyMutation = useCreateSpouseFamily();
   const addChildMutation = useAddChildToFamilyMutation(currentPerson.id);
 
-  const defaultGender: 1 | 2 = mode === 'spouse'
-    ? (currentPerson.gender === 1 ? 2 : 1)
-    : 1;
-  const defaultGeneration = mode === 'spouse'
-    ? currentPerson.generation
-    : currentPerson.generation + 1;
+  const defaultGender: 1 | 2 =
+    mode === "spouse" ? (currentPerson.gender === 1 ? 2 : 1) : 1;
+  const defaultGeneration =
+    mode === "spouse" ? currentPerson.generation : currentPerson.generation + 1;
 
   const generateHandle = (name: string) => {
-    return `${name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}-${Date.now()}`;
+    return `${name
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "")}-${Date.now()}`;
   };
 
   const handleCreateNew = async (data: QuickPersonData) => {
@@ -278,7 +296,7 @@ function AddRelationDialog({
         privacy_level: 0,
       });
 
-      if (mode === 'spouse') {
+      if (mode === "spouse") {
         await createSpouseFamilyMutation.mutateAsync({
           personId: currentPerson.id,
           personGender: currentPerson.gender,
@@ -291,14 +309,14 @@ function AddRelationDialog({
           sortOrder: 99,
         });
       } else {
-        throw new Error('Thiếu thông tin gia đình để thêm con');
+        throw new Error("Thiếu thông tin gia đình để thêm con");
       }
 
-      toast.success(mode === 'spouse' ? 'Đã thêm vợ/chồng' : 'Đã thêm con');
+      toast.success(mode === "spouse" ? "Đã thêm vợ/chồng" : "Đã thêm con");
       onSuccess();
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi khi lưu');
+      toast.error(err instanceof Error ? err.message : "Lỗi khi lưu");
     } finally {
       setIsSaving(false);
     }
@@ -307,7 +325,7 @@ function AddRelationDialog({
   const handleSelectExisting = async (person: Person) => {
     setIsSaving(true);
     try {
-      if (mode === 'spouse') {
+      if (mode === "spouse") {
         await createSpouseFamilyMutation.mutateAsync({
           personId: currentPerson.id,
           personGender: currentPerson.gender,
@@ -320,22 +338,25 @@ function AddRelationDialog({
           sortOrder: 99,
         });
       } else {
-        throw new Error('Thiếu thông tin gia đình để thêm con');
+        throw new Error("Thiếu thông tin gia đình để thêm con");
       }
 
-      toast.success(mode === 'spouse' ? 'Đã liên kết vợ/chồng' : 'Đã liên kết con');
+      toast.success(
+        mode === "spouse" ? "Đã liên kết vợ/chồng" : "Đã liên kết con",
+      );
       onSuccess();
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi khi lưu');
+      toast.error(err instanceof Error ? err.message : "Lỗi khi lưu");
     } finally {
       setIsSaving(false);
     }
   };
 
-  const title = mode === 'spouse'
-    ? `Thêm ${currentPerson.gender === 1 ? 'vợ' : 'chồng'} cho ${currentPerson.display_name}`
-    : `Thêm con cho ${currentPerson.display_name}`;
+  const title =
+    mode === "spouse"
+      ? `Thêm ${currentPerson.gender === 1 ? "vợ" : "chồng"} cho ${currentPerson.display_name}`
+      : `Thêm con cho ${currentPerson.display_name}`;
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -344,7 +365,10 @@ function AddRelationDialog({
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={(v) => setTab(v as 'new' | 'existing')}>
+        <Tabs
+          value={tab}
+          onValueChange={(v) => setTab(v as "new" | "existing")}
+        >
           <TabsList className="w-full">
             <TabsTrigger value="new" className="flex-1">
               <UserPlus className="h-4 w-4 mr-2" />
@@ -381,7 +405,7 @@ function AddRelationDialog({
 // ─── FamilySection ────────────────────────────────────────────────────────────
 
 interface OwnFamilySectionProps {
-  familyEntry: PersonRelations['ownFamilies'][0];
+  familyEntry: PersonRelations["ownFamilies"][0];
   currentPerson: Person;
   canEdit: boolean;
   index: number;
@@ -396,7 +420,7 @@ function OwnFamilySection({
   onAddChild,
 }: OwnFamilySectionProps) {
   const { family, spouse, children } = familyEntry;
-  const spouseLabel = currentPerson.gender === 1 ? 'Vợ' : 'Chồng';
+  const spouseLabel = currentPerson.gender === 1 ? "Vợ" : "Chồng";
 
   return (
     <div className="space-y-3">
@@ -458,18 +482,21 @@ interface FamilyRelationsCardProps {
   canEdit: boolean;
 }
 
-export function FamilyRelationsCard({ person, canEdit }: FamilyRelationsCardProps) {
+export function FamilyRelationsCard({
+  person,
+  canEdit,
+}: FamilyRelationsCardProps) {
   const { data: relations, isLoading, refetch } = usePersonRelations(person.id);
   const [dialogMode, setDialogMode] = useState<DialogMode | null>(null);
   const [targetFamilyId, setTargetFamilyId] = useState<string | undefined>();
 
   const openSpouseDialog = () => {
-    setDialogMode('spouse');
+    setDialogMode("spouse");
     setTargetFamilyId(undefined);
   };
 
   const openChildDialog = (familyId: string) => {
-    setDialogMode('child');
+    setDialogMode("child");
     setTargetFamilyId(familyId);
   };
 
@@ -496,7 +523,10 @@ export function FamilyRelationsCard({ person, canEdit }: FamilyRelationsCardProp
     );
   }
 
-  const { parentFamily, ownFamilies } = relations || { parentFamily: null, ownFamilies: [] };
+  const { parentFamily, ownFamilies } = relations || {
+    parentFamily: null,
+    ownFamilies: [],
+  };
 
   return (
     <>
@@ -527,7 +557,9 @@ export function FamilyRelationsCard({ person, canEdit }: FamilyRelationsCardProp
                   {parentFamily.father ? (
                     <PersonLink person={parentFamily.father} />
                   ) : (
-                    <p className="text-sm text-muted-foreground px-2">Chưa rõ</p>
+                    <p className="text-sm text-muted-foreground px-2">
+                      Chưa rõ
+                    </p>
                   )}
                 </div>
                 <div>
@@ -537,7 +569,9 @@ export function FamilyRelationsCard({ person, canEdit }: FamilyRelationsCardProp
                   {parentFamily.mother ? (
                     <PersonLink person={parentFamily.mother} />
                   ) : (
-                    <p className="text-sm text-muted-foreground px-2">Chưa rõ</p>
+                    <p className="text-sm text-muted-foreground px-2">
+                      Chưa rõ
+                    </p>
                   )}
                 </div>
               </div>
@@ -582,7 +616,9 @@ export function FamilyRelationsCard({ person, canEdit }: FamilyRelationsCardProp
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Chưa có gia đình riêng</p>
+              <p className="text-sm text-muted-foreground">
+                Chưa có gia đình riêng
+              </p>
               {canEdit && (
                 <p className="text-xs text-muted-foreground">
                   Thêm vợ/chồng để tạo gia đình, sau đó có thể thêm con.

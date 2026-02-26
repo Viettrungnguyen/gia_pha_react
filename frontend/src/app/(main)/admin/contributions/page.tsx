@@ -6,26 +6,35 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useAuth } from '@/components/auth/auth-provider';
-import { usePeople } from '@/hooks/use-people';
-import { useContributions, useReviewContribution } from '@/hooks/use-contributions';
-import { useProfiles } from '@/hooks/use-profiles';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/components/auth/auth-provider";
+import { usePeople } from "@/hooks/use-people";
+import {
+  useContributions,
+  useReviewContribution,
+} from "@/hooks/use-contributions";
+import { useProfiles } from "@/hooks/use-profiles";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ClipboardList,
   CheckCircle2,
@@ -33,33 +42,36 @@ import {
   ArrowLeft,
   User,
   FileEdit,
-} from 'lucide-react';
-import type { ContributionStatus, ChangeType } from '@/types';
-import { toast } from 'sonner';
+} from "lucide-react";
+import type { ContributionStatus, ChangeType } from "@/types";
+import { toast } from "sonner";
 
-const STATUS_CONFIG: Record<ContributionStatus, { label: string; color: string }> = {
-  pending: { label: 'Chờ duyệt', color: 'text-amber-600' },
-  approved: { label: 'Đã duyệt', color: 'text-green-600' },
-  rejected: { label: 'Từ chối', color: 'text-destructive' },
+const STATUS_CONFIG: Record<
+  ContributionStatus,
+  { label: string; color: string }
+> = {
+  pending: { label: "Chờ duyệt", color: "text-amber-600" },
+  approved: { label: "Đã duyệt", color: "text-green-600" },
+  rejected: { label: "Từ chối", color: "text-destructive" },
 };
 
 const CHANGE_TYPE_LABELS: Record<ChangeType, string> = {
-  create: 'Thêm mới',
-  update: 'Cập nhật',
-  delete: 'Xóa',
+  create: "Thêm mới",
+  update: "Cập nhật",
+  delete: "Xóa",
 };
 
 const FIELD_LABELS: Record<string, string> = {
-  display_name: 'Họ tên',
-  phone: 'Số điện thoại',
-  email: 'Email',
-  address: 'Địa chỉ',
-  birth_year: 'Năm sinh',
-  death_year: 'Năm mất',
-  death_lunar: 'Ngày giỗ (ÂL)',
-  occupation: 'Nghề nghiệp',
-  biography: 'Tiểu sử',
-  notes: 'Ghi chú',
+  display_name: "Họ tên",
+  phone: "Số điện thoại",
+  email: "Email",
+  address: "Địa chỉ",
+  birth_year: "Năm sinh",
+  death_year: "Năm mất",
+  death_lunar: "Ngày giỗ (ÂL)",
+  occupation: "Nghề nghiệp",
+  biography: "Tiểu sử",
+  notes: "Ghi chú",
 };
 
 export default function AdminContributionsPage() {
@@ -69,7 +81,7 @@ export default function AdminContributionsPage() {
   const { data: profiles } = useProfiles();
   const reviewContribution = useReviewContribution();
 
-  const [statusFilter, setStatusFilter] = useState<string>('pending');
+  const [statusFilter, setStatusFilter] = useState<string>("pending");
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
 
   if (!isAdmin) {
@@ -89,13 +101,15 @@ export default function AdminContributionsPage() {
     );
   }
 
-  const filteredContributions = contributions?.filter(c =>
-    statusFilter === 'all' ? true : c.status === statusFilter
-  ) || [];
+  const filteredContributions =
+    contributions?.filter((c) =>
+      statusFilter === "all" ? true : c.status === statusFilter,
+    ) || [];
 
-  const pendingCount = contributions?.filter(c => c.status === 'pending').length || 0;
+  const pendingCount =
+    contributions?.filter((c) => c.status === "pending").length || 0;
 
-  const handleReview = async (id: string, status: 'approved' | 'rejected') => {
+  const handleReview = async (id: string, status: "approved" | "rejected") => {
     if (!profile) return;
     try {
       await reviewContribution.mutateAsync({
@@ -104,14 +118,14 @@ export default function AdminContributionsPage() {
         reviewerId: profile.id,
         reviewNotes: reviewNotes[id],
       });
-      toast.success(status === 'approved' ? 'Đã phê duyệt' : 'Đã từ chối');
-      setReviewNotes(prev => {
+      toast.success(status === "approved" ? "Đã phê duyệt" : "Đã từ chối");
+      setReviewNotes((prev) => {
         const next = { ...prev };
         delete next[id];
         return next;
       });
     } catch {
-      toast.error('Lỗi khi xử lý đề xuất');
+      toast.error("Lỗi khi xử lý đề xuất");
     }
   };
 
@@ -130,7 +144,9 @@ export default function AdminContributionsPage() {
           <div>
             <h1 className="text-2xl font-bold">Duyệt đề xuất chỉnh sửa</h1>
             <p className="text-muted-foreground">
-              {pendingCount > 0 ? `${pendingCount} đề xuất đang chờ duyệt` : 'Không có đề xuất chờ duyệt'}
+              {pendingCount > 0
+                ? `${pendingCount} đề xuất đang chờ duyệt`
+                : "Không có đề xuất chờ duyệt"}
             </p>
           </div>
         </div>
@@ -149,7 +165,9 @@ export default function AdminContributionsPage() {
           </SelectContent>
         </Select>
         <CardDescription>
-          {isLoading ? 'Đang tải...' : `${filteredContributions.length} đề xuất`}
+          {isLoading
+            ? "Đang tải..."
+            : `${filteredContributions.length} đề xuất`}
         </CardDescription>
       </div>
 
@@ -162,18 +180,18 @@ export default function AdminContributionsPage() {
       ) : filteredContributions.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            {statusFilter === 'pending'
-              ? 'Không có đề xuất chờ duyệt'
-              : 'Không có đề xuất nào'}
+            {statusFilter === "pending"
+              ? "Không có đề xuất chờ duyệt"
+              : "Không có đề xuất nào"}
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
-          {filteredContributions.map(c => {
-            const person = people?.find(p => p.id === c.target_person);
-            const author = profiles?.find(p => p.id === c.author_id);
+          {filteredContributions.map((c) => {
+            const person = people?.find((p) => p.id === c.target_person);
+            const author = profiles?.find((p) => p.id === c.author_id);
             const reviewer = c.reviewed_by
-              ? profiles?.find(p => p.id === c.reviewed_by)
+              ? profiles?.find((p) => p.id === c.reviewed_by)
               : undefined;
             const statusInfo = STATUS_CONFIG[c.status];
 
@@ -183,7 +201,13 @@ export default function AdminContributionsPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2">
                       <Badge
-                        variant={c.status === 'pending' ? 'default' : c.status === 'approved' ? 'secondary' : 'destructive'}
+                        variant={
+                          c.status === "pending"
+                            ? "default"
+                            : c.status === "approved"
+                              ? "secondary"
+                              : "destructive"
+                        }
                       >
                         {statusInfo.label}
                       </Badge>
@@ -192,22 +216,25 @@ export default function AdminContributionsPage() {
                       </Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(c.created_at).toLocaleDateString('vi-VN', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
+                      {new Date(c.created_at).toLocaleDateString("vi-VN", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </span>
                   </div>
                   <CardTitle className="text-base mt-2">
                     {person ? (
-                      <Link href={`/people/${person.id}`} className="hover:underline">
+                      <Link
+                        href={`/people/${person.id}`}
+                        className="hover:underline"
+                      >
                         {person.display_name}
                       </Link>
                     ) : (
-                      'Thành viên không xác định'
+                      "Thành viên không xác định"
                     )}
                   </CardTitle>
                   {author && (
@@ -225,7 +252,10 @@ export default function AdminContributionsPage() {
                     </div>
                     <div className="bg-muted rounded-lg p-3 space-y-1">
                       {Object.entries(c.changes).map(([key, val]) => (
-                        <div key={key} className="flex items-center gap-2 text-sm">
+                        <div
+                          key={key}
+                          className="flex items-center gap-2 text-sm"
+                        >
                           <span className="font-medium min-w-[120px]">
                             {FIELD_LABELS[key] || key}:
                           </span>
@@ -234,7 +264,13 @@ export default function AdminContributionsPage() {
                           </span>
                           {person && key in person && (
                             <span className="text-muted-foreground text-xs">
-                              (hiện tại: {String((person as unknown as Record<string, string>)[key])})
+                              (hiện tại:{" "}
+                              {String(
+                                (person as unknown as Record<string, string>)[
+                                  key
+                                ],
+                              )}
+                              )
                             </span>
                           )}
                         </div>
@@ -250,17 +286,22 @@ export default function AdminContributionsPage() {
                   )}
 
                   {/* Review section */}
-                  {c.status === 'pending' && (
+                  {c.status === "pending" && (
                     <div className="border-t pt-4 space-y-3">
                       <Textarea
                         placeholder="Ghi chú duyệt (tùy chọn)..."
-                        value={reviewNotes[c.id] || ''}
-                        onChange={e => setReviewNotes(prev => ({ ...prev, [c.id]: e.target.value }))}
+                        value={reviewNotes[c.id] || ""}
+                        onChange={(e) =>
+                          setReviewNotes((prev) => ({
+                            ...prev,
+                            [c.id]: e.target.value,
+                          }))
+                        }
                         rows={2}
                       />
                       <div className="flex gap-2">
                         <Button
-                          onClick={() => handleReview(c.id, 'approved')}
+                          onClick={() => handleReview(c.id, "approved")}
                           disabled={reviewContribution.isPending}
                           className="gap-2 bg-green-600 hover:bg-green-700"
                         >
@@ -268,7 +309,7 @@ export default function AdminContributionsPage() {
                         </Button>
                         <Button
                           variant="destructive"
-                          onClick={() => handleReview(c.id, 'rejected')}
+                          onClick={() => handleReview(c.id, "rejected")}
                           disabled={reviewContribution.isPending}
                           className="gap-2"
                         >
@@ -279,13 +320,23 @@ export default function AdminContributionsPage() {
                   )}
 
                   {/* Review result */}
-                  {c.status !== 'pending' && (
+                  {c.status !== "pending" && (
                     <div className="border-t pt-3 text-sm text-muted-foreground">
-                      {reviewer && <span>Duyệt bởi: {reviewer.full_name || reviewer.email}</span>}
-                      {c.reviewed_at && (
-                        <span> · {new Date(c.reviewed_at).toLocaleDateString('vi-VN')}</span>
+                      {reviewer && (
+                        <span>
+                          Duyệt bởi: {reviewer.full_name || reviewer.email}
+                        </span>
                       )}
-                      {c.review_notes && <p className="mt-1">Ghi chú: {c.review_notes}</p>}
+                      {c.reviewed_at && (
+                        <span>
+                          {" "}
+                          ·{" "}
+                          {new Date(c.reviewed_at).toLocaleDateString("vi-VN")}
+                        </span>
+                      )}
+                      {c.review_notes && (
+                        <p className="mt-1">Ghi chú: {c.review_notes}</p>
+                      )}
                     </div>
                   )}
                 </CardContent>

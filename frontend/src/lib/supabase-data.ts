@@ -1,9 +1,18 @@
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 import type {
-  Person, Family, Profile, Contribution, Event, Media,
-  CreatePersonInput, UpdatePersonInput, CreateMediaInput, ContributionStatus, EventType,
+  Person,
+  Family,
+  Profile,
+  Contribution,
+  Event,
+  Media,
+  CreatePersonInput,
+  UpdatePersonInput,
+  CreateMediaInput,
+  ContributionStatus,
+  EventType,
   PersonRelations,
-} from '@/types';
+} from "@/types";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Security: Contact field definitions
@@ -14,7 +23,13 @@ import type {
 // Only authenticated users with privacy_level < 2 access should see these.
 // NEVER expose these in public/unauthenticated queries.
 // ═══════════════════════════════════════════════════════════════════════════
-export const CONTACT_FIELDS = ['phone', 'email', 'zalo', 'facebook', 'address'] as const;
+export const CONTACT_FIELDS = [
+  "phone",
+  "email",
+  "zalo",
+  "facebook",
+  "address",
+] as const;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // People CRUD
@@ -22,38 +37,40 @@ export const CONTACT_FIELDS = ['phone', 'email', 'zalo', 'facebook', 'address'] 
 
 export async function getPeople(): Promise<Person[]> {
   const { data, error } = await supabase
-    .from('people')
-    .select('*')
-    .order('generation', { ascending: true })
-    .order('display_name', { ascending: true });
-  
+    .from("people")
+    .select("*")
+    .order("generation", { ascending: true })
+    .order("display_name", { ascending: true });
+
   if (error) throw error;
   return data || [];
 }
 
 export async function getPerson(id: string): Promise<Person | null> {
   const { data, error } = await supabase
-    .from('people')
-    .select('*')
-    .eq('id', id)
+    .from("people")
+    .select("*")
+    .eq("id", id)
     .single();
-  
+
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
 }
 
-export async function getPersonByHandle(handle: string): Promise<Person | null> {
+export async function getPersonByHandle(
+  handle: string,
+): Promise<Person | null> {
   const { data, error } = await supabase
-    .from('people')
-    .select('*')
-    .eq('handle', handle)
+    .from("people")
+    .select("*")
+    .eq("handle", handle)
     .single();
-  
+
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
@@ -62,11 +79,11 @@ export async function getPersonByHandle(handle: string): Promise<Person | null> 
 export async function createPerson(input: CreatePersonInput): Promise<Person> {
   // Convert empty strings to null so PostgreSQL typed columns (DATE, URL) don't reject them
   const sanitized = Object.fromEntries(
-    Object.entries(input).map(([k, v]) => [k, v === '' ? null : v])
+    Object.entries(input).map(([k, v]) => [k, v === "" ? null : v]),
   ) as CreatePersonInput;
 
   const { data, error } = await supabase
-    .from('people')
+    .from("people")
     .insert(sanitized)
     .select()
     .single();
@@ -75,16 +92,19 @@ export async function createPerson(input: CreatePersonInput): Promise<Person> {
   return data;
 }
 
-export async function updatePerson(id: string, input: UpdatePersonInput): Promise<Person> {
+export async function updatePerson(
+  id: string,
+  input: UpdatePersonInput,
+): Promise<Person> {
   // Convert empty strings to null so PostgreSQL typed columns (DATE, URL) don't reject them
   const sanitized = Object.fromEntries(
-    Object.entries(input).map(([k, v]) => [k, v === '' ? null : v])
+    Object.entries(input).map(([k, v]) => [k, v === "" ? null : v]),
   ) as UpdatePersonInput;
 
   const { data, error } = await supabase
-    .from('people')
+    .from("people")
     .update({ ...sanitized, updated_at: new Date().toISOString() })
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
 
@@ -93,35 +113,34 @@ export async function updatePerson(id: string, input: UpdatePersonInput): Promis
 }
 
 export async function deletePerson(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('people')
-    .delete()
-    .eq('id', id);
-  
+  const { error } = await supabase.from("people").delete().eq("id", id);
+
   if (error) throw error;
 }
 
 export async function searchPeople(query: string): Promise<Person[]> {
   // Escape LIKE special characters to prevent pattern injection
-  const escaped = query.replace(/[%_\\]/g, '\\$&');
+  const escaped = query.replace(/[%_\\]/g, "\\$&");
   const { data, error } = await supabase
-    .from('people')
-    .select('*')
-    .ilike('display_name', `%${escaped}%`)
-    .order('display_name', { ascending: true })
+    .from("people")
+    .select("*")
+    .ilike("display_name", `%${escaped}%`)
+    .order("display_name", { ascending: true })
     .limit(20);
 
   if (error) throw error;
   return data || [];
 }
 
-export async function getPeopleByGeneration(generation: number): Promise<Person[]> {
+export async function getPeopleByGeneration(
+  generation: number,
+): Promise<Person[]> {
   const { data, error } = await supabase
-    .from('people')
-    .select('*')
-    .eq('generation', generation)
-    .order('display_name', { ascending: true });
-  
+    .from("people")
+    .select("*")
+    .eq("generation", generation)
+    .order("display_name", { ascending: true });
+
   if (error) throw error;
   return data || [];
 }
@@ -132,23 +151,23 @@ export async function getPeopleByGeneration(generation: number): Promise<Person[
 
 export async function getFamilies(): Promise<Family[]> {
   const { data, error } = await supabase
-    .from('families')
-    .select('*')
-    .order('sort_order', { ascending: true });
-  
+    .from("families")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
   if (error) throw error;
   return data || [];
 }
 
 export async function getFamily(id: string): Promise<Family | null> {
   const { data, error } = await supabase
-    .from('families')
-    .select('*')
-    .eq('id', id)
+    .from("families")
+    .select("*")
+    .eq("id", id)
     .single();
-  
+
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
@@ -156,69 +175,84 @@ export async function getFamily(id: string): Promise<Family | null> {
 
 export async function getFamilyChildren(familyId: string): Promise<Person[]> {
   const { data, error } = await supabase
-    .from('children')
-    .select('person_id, sort_order')
-    .eq('family_id', familyId)
-    .order('sort_order', { ascending: true });
-  
+    .from("children")
+    .select("person_id, sort_order")
+    .eq("family_id", familyId)
+    .order("sort_order", { ascending: true });
+
   if (error) throw error;
   if (!data || data.length === 0) return [];
-  
-  const personIds = data.map(c => c.person_id);
+
+  const personIds = data.map((c) => c.person_id);
   const { data: people, error: peopleError } = await supabase
-    .from('people')
-    .select('*')
-    .in('id', personIds);
-  
+    .from("people")
+    .select("*")
+    .in("id", personIds);
+
   if (peopleError) throw peopleError;
-  
+
   // Sort by original order
-  const orderMap = new Map(data.map(c => [c.person_id, c.sort_order]));
-  return (people || []).sort((a, b) => 
-    (orderMap.get(a.id) || 0) - (orderMap.get(b.id) || 0)
+  const orderMap = new Map(data.map((c) => [c.person_id, c.sort_order]));
+  return (people || []).sort(
+    (a, b) => (orderMap.get(a.id) || 0) - (orderMap.get(b.id) || 0),
   );
 }
 
-export async function createFamily(input: Omit<Family, 'id' | 'created_at' | 'updated_at'>): Promise<Family> {
+export async function createFamily(
+  input: Omit<Family, "id" | "created_at" | "updated_at">,
+): Promise<Family> {
   const { data, error } = await supabase
-    .from('families')
+    .from("families")
     .insert(input)
     .select()
     .single();
-  
+
   if (error) throw error;
   return data;
 }
 
-export async function addChildToFamily(familyId: string, personId: string, sortOrder: number): Promise<void> {
+export async function addChildToFamily(
+  familyId: string,
+  personId: string,
+  sortOrder: number,
+): Promise<void> {
   const { error } = await supabase
-    .from('children')
-    .insert({ family_id: familyId, person_id: personId, sort_order: sortOrder });
-  
+    .from("children")
+    .insert({
+      family_id: familyId,
+      person_id: personId,
+      sort_order: sortOrder,
+    });
+
   if (error) throw error;
 }
 
-export async function removeChildFromFamily(familyId: string, personId: string): Promise<void> {
+export async function removeChildFromFamily(
+  familyId: string,
+  personId: string,
+): Promise<void> {
   const { error } = await supabase
-    .from('children')
+    .from("children")
     .delete()
-    .eq('family_id', familyId)
-    .eq('person_id', personId);
+    .eq("family_id", familyId)
+    .eq("person_id", personId);
 
   if (error) throw error;
 }
 
 // ─── Person Relations ─────────────────────────────────────────────────────────
 
-export async function getPersonRelations(personId: string): Promise<PersonRelations> {
+export async function getPersonRelations(
+  personId: string,
+): Promise<PersonRelations> {
   // Parallel: find parent family + own families
   const [childRowsRes, ownFamiliesRes] = await Promise.all([
-    supabase.from('children').select('family_id').eq('person_id', personId),
+    supabase.from("children").select("family_id").eq("person_id", personId),
     supabase
-      .from('families')
-      .select('*')
+      .from("families")
+      .select("*")
       .or(`father_id.eq.${personId},mother_id.eq.${personId}`)
-      .order('sort_order', { ascending: true }),
+      .order("sort_order", { ascending: true }),
   ]);
 
   if (childRowsRes.error) throw childRowsRes.error;
@@ -228,33 +262,47 @@ export async function getPersonRelations(personId: string): Promise<PersonRelati
   const ownFamilies: Family[] = ownFamiliesRes.data || [];
 
   // Parallel: fetch parent family record + sibling rows + own children rows
-  const [parentFamilyRes, siblingRowsRes, ownChildrenRowsRes] = await Promise.all([
-    parentFamilyId
-      ? supabase.from('families').select('*').eq('id', parentFamilyId).single()
-      : Promise.resolve({ data: null, error: null }),
-    parentFamilyId
-      ? supabase
-          .from('children')
-          .select('person_id, sort_order')
-          .eq('family_id', parentFamilyId)
-          .order('sort_order', { ascending: true })
-      : Promise.resolve({ data: [], error: null }),
-    ownFamilies.length > 0
-      ? supabase
-          .from('children')
-          .select('family_id, person_id, sort_order')
-          .in('family_id', ownFamilies.map((f) => f.id))
-          .order('sort_order', { ascending: true })
-      : Promise.resolve({ data: [], error: null }),
-  ]);
+  const [parentFamilyRes, siblingRowsRes, ownChildrenRowsRes] =
+    await Promise.all([
+      parentFamilyId
+        ? supabase
+            .from("families")
+            .select("*")
+            .eq("id", parentFamilyId)
+            .single()
+        : Promise.resolve({ data: null, error: null }),
+      parentFamilyId
+        ? supabase
+            .from("children")
+            .select("person_id, sort_order")
+            .eq("family_id", parentFamilyId)
+            .order("sort_order", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+      ownFamilies.length > 0
+        ? supabase
+            .from("children")
+            .select("family_id, person_id, sort_order")
+            .in(
+              "family_id",
+              ownFamilies.map((f) => f.id),
+            )
+            .order("sort_order", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+    ]);
 
-  if (parentFamilyRes.error && (parentFamilyRes.error as { code?: string }).code !== 'PGRST116')
+  if (
+    parentFamilyRes.error &&
+    (parentFamilyRes.error as { code?: string }).code !== "PGRST116"
+  )
     throw parentFamilyRes.error;
   if (siblingRowsRes.error) throw siblingRowsRes.error;
   if (ownChildrenRowsRes.error) throw ownChildrenRowsRes.error;
 
   const parentFamily = parentFamilyRes.data as Family | null;
-  const siblingRows = (siblingRowsRes.data || []) as { person_id: string; sort_order: number }[];
+  const siblingRows = (siblingRowsRes.data || []) as {
+    person_id: string;
+    sort_order: number;
+  }[];
   const ownChildrenRows = (ownChildrenRowsRes.data || []) as {
     family_id: string;
     person_id: string;
@@ -278,15 +326,15 @@ export async function getPersonRelations(personId: string): Promise<PersonRelati
   const personMap = new Map<string, Person>();
   if (personIds.size > 0) {
     const { data: persons, error: personsError } = await supabase
-      .from('people')
-      .select('*')
-      .in('id', [...personIds]);
+      .from("people")
+      .select("*")
+      .in("id", [...personIds]);
     if (personsError) throw personsError;
     for (const p of persons || []) personMap.set(p.id, p);
   }
 
   // Build parentFamily result
-  let parentFamilyResult: PersonRelations['parentFamily'] = null;
+  let parentFamilyResult: PersonRelations["parentFamily"] = null;
   if (parentFamily) {
     const siblings = siblingRows
       .filter((r) => r.person_id !== personId)
@@ -294,8 +342,12 @@ export async function getPersonRelations(personId: string): Promise<PersonRelati
       .filter(Boolean) as Person[];
     parentFamilyResult = {
       family: parentFamily,
-      father: parentFamily.father_id ? (personMap.get(parentFamily.father_id) || null) : null,
-      mother: parentFamily.mother_id ? (personMap.get(parentFamily.mother_id) || null) : null,
+      father: parentFamily.father_id
+        ? personMap.get(parentFamily.father_id) || null
+        : null,
+      mother: parentFamily.mother_id
+        ? personMap.get(parentFamily.mother_id) || null
+        : null,
       siblings,
     };
   }
@@ -303,18 +355,20 @@ export async function getPersonRelations(personId: string): Promise<PersonRelati
   // Build ownFamilies result
   const childrenByFamily = new Map<string, typeof ownChildrenRows>();
   for (const r of ownChildrenRows) {
-    if (!childrenByFamily.has(r.family_id)) childrenByFamily.set(r.family_id, []);
+    if (!childrenByFamily.has(r.family_id))
+      childrenByFamily.set(r.family_id, []);
     childrenByFamily.get(r.family_id)!.push(r);
   }
 
   const resolvedOwnFamilies = ownFamilies.map((family) => {
-    const spouseId = family.father_id === personId ? family.mother_id : family.father_id;
+    const spouseId =
+      family.father_id === personId ? family.mother_id : family.father_id;
     const familyChildren = (childrenByFamily.get(family.id) || [])
       .map((r) => personMap.get(r.person_id))
       .filter(Boolean) as Person[];
     return {
       family,
-      spouse: spouseId ? (personMap.get(spouseId) || null) : null,
+      spouse: spouseId ? personMap.get(spouseId) || null : null,
       children: familyChildren,
     };
   });
@@ -326,16 +380,16 @@ export async function getPersonRelations(personId: string): Promise<PersonRelati
 export async function addPersonToParentFamily(
   fatherId: string | null,
   motherId: string | null,
-  childPersonId: string
+  childPersonId: string,
 ): Promise<void> {
   if (!fatherId && !motherId) return;
 
   // Find existing family matching these parents exactly
-  let query = supabase.from('families').select('id');
-  if (fatherId) query = query.eq('father_id', fatherId);
-  else query = query.is('father_id', null);
-  if (motherId) query = query.eq('mother_id', motherId);
-  else query = query.is('mother_id', null);
+  let query = supabase.from("families").select("id");
+  if (fatherId) query = query.eq("father_id", fatherId);
+  else query = query.is("father_id", null);
+  if (motherId) query = query.eq("mother_id", motherId);
+  else query = query.is("mother_id", null);
 
   const { data: existing } = await query.maybeSingle();
   let familyId: string;
@@ -348,7 +402,7 @@ export async function addPersonToParentFamily(
     if (fatherId) insertData.father_id = fatherId;
     if (motherId) insertData.mother_id = motherId;
     const { data: newFamily, error } = await supabase
-      .from('families')
+      .from("families")
       .insert(insertData)
       .select()
       .single();
@@ -358,12 +412,14 @@ export async function addPersonToParentFamily(
 
   // Next sort_order
   const { data: existingChildren } = await supabase
-    .from('children')
-    .select('sort_order')
-    .eq('family_id', familyId)
-    .order('sort_order', { ascending: false })
+    .from("children")
+    .select("sort_order")
+    .eq("family_id", familyId)
+    .order("sort_order", { ascending: false })
     .limit(1);
-  const nextSortOrder = existingChildren?.length ? existingChildren[0].sort_order + 1 : 0;
+  const nextSortOrder = existingChildren?.length
+    ? existingChildren[0].sort_order + 1
+    : 0;
 
   await addChildToFamily(familyId, childPersonId, nextSortOrder);
 }
@@ -372,23 +428,23 @@ export async function addPersonToParentFamily(
 export async function createSpouseFamily(
   personId: string,
   personGender: 1 | 2,
-  spouseId: string
+  spouseId: string,
 ): Promise<Family> {
   const fatherId = personGender === 1 ? personId : spouseId;
   const motherId = personGender === 2 ? personId : spouseId;
 
   // Return existing family if one already links these two people (prevents duplicates on double-submit)
   const { data: existing } = await supabase
-    .from('families')
-    .select('*')
-    .eq('father_id', fatherId)
-    .eq('mother_id', motherId)
+    .from("families")
+    .select("*")
+    .eq("father_id", fatherId)
+    .eq("mother_id", motherId)
     .maybeSingle();
   if (existing) return existing as Family;
 
   const handle = `fam-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const { data, error } = await supabase
-    .from('families')
+    .from("families")
     .insert({ handle, father_id: fatherId, mother_id: motherId, sort_order: 0 })
     .select()
     .single();
@@ -402,13 +458,13 @@ export async function createSpouseFamily(
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('user_id', userId)
+    .from("profiles")
+    .select("*")
+    .eq("user_id", userId)
     .single();
-  
+
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
@@ -416,31 +472,37 @@ export async function getProfile(userId: string): Promise<Profile | null> {
 
 export async function getProfiles(): Promise<Profile[]> {
   const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false });
-  
+    .from("profiles")
+    .select("*")
+    .order("created_at", { ascending: false });
+
   if (error) throw error;
   return data || [];
 }
 
-export async function updateProfile(userId: string, input: Partial<Profile>): Promise<Profile> {
+export async function updateProfile(
+  userId: string,
+  input: Partial<Profile>,
+): Promise<Profile> {
   const { data, error } = await supabase
-    .from('profiles')
+    .from("profiles")
     .update({ ...input, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
+    .eq("user_id", userId)
     .select()
     .single();
-  
+
   if (error) throw error;
   return data;
 }
 
-export async function updateUserRole(userId: string, role: Profile['role']): Promise<Profile> {
+export async function updateUserRole(
+  userId: string,
+  role: Profile["role"],
+): Promise<Profile> {
   const { data, error } = await supabase
-    .from('profiles')
+    .from("profiles")
     .update({ role, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
+    .eq("user_id", userId)
     .select()
     .single();
 
@@ -454,9 +516,9 @@ export async function updateLinkedPerson(
   personId: string | null,
 ): Promise<Profile> {
   const { data, error } = await supabase
-    .from('profiles')
+    .from("profiles")
     .update({ linked_person: personId, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
+    .eq("user_id", userId)
     .select()
     .single();
 
@@ -470,9 +532,12 @@ export async function updateEditRootPerson(
   personId: string | null,
 ): Promise<Profile> {
   const { data, error } = await supabase
-    .from('profiles')
-    .update({ edit_root_person_id: personId, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
+    .from("profiles")
+    .update({
+      edit_root_person_id: personId,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId)
     .select()
     .single();
 
@@ -486,13 +551,13 @@ export async function checkPersonInSubtree(
   rootPersonId: string,
   targetPersonId: string,
 ): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_person_in_subtree', {
+  const { data, error } = await supabase.rpc("is_person_in_subtree", {
     root_id: rootPersonId,
     target_id: targetPersonId,
   });
 
   if (error) {
-    console.error('is_person_in_subtree RPC error:', error);
+    console.error("is_person_in_subtree RPC error:", error);
     return false;
   }
   return data as boolean;
@@ -510,16 +575,16 @@ export async function getStats(): Promise<{
   deceasedCount: number;
 }> {
   const { data: people, error } = await supabase
-    .from('people')
-    .select('id, generation, chi, is_living');
-  
+    .from("people")
+    .select("id, generation, chi, is_living");
+
   if (error) throw error;
-  
-  const generations = new Set(people?.map(p => p.generation) || []);
-  const chis = new Set(people?.filter(p => p.chi).map(p => p.chi) || []);
-  const living = people?.filter(p => p.is_living).length || 0;
-  const deceased = people?.filter(p => !p.is_living).length || 0;
-  
+
+  const generations = new Set(people?.map((p) => p.generation) || []);
+  const chis = new Set(people?.filter((p) => p.chi).map((p) => p.chi) || []);
+  const living = people?.filter((p) => p.is_living).length || 0;
+  const deceased = people?.filter((p) => !p.is_living).length || 0;
+
   return {
     totalPeople: people?.length || 0,
     totalGenerations: generations.size,
@@ -541,15 +606,15 @@ export interface TreeData {
 
 export async function getTreeData(): Promise<TreeData> {
   const [peopleRes, familiesRes, childrenRes] = await Promise.all([
-    supabase.from('people').select('*'),
-    supabase.from('families').select('*'),
-    supabase.from('children').select('family_id, person_id, sort_order'),
+    supabase.from("people").select("*"),
+    supabase.from("families").select("*"),
+    supabase.from("children").select("family_id, person_id, sort_order"),
   ]);
-  
+
   if (peopleRes.error) throw peopleRes.error;
   if (familiesRes.error) throw familiesRes.error;
   if (childrenRes.error) throw childrenRes.error;
-  
+
   return {
     people: peopleRes.data || [],
     families: familiesRes.data || [],
@@ -563,9 +628,9 @@ export async function getTreeData(): Promise<TreeData> {
 
 export async function getEvents(): Promise<Event[]> {
   const { data, error } = await supabase
-    .from('events')
-    .select('*')
-    .order('event_date', { ascending: true });
+    .from("events")
+    .select("*")
+    .order("event_date", { ascending: true });
 
   if (error) throw error;
   return data || [];
@@ -573,13 +638,13 @@ export async function getEvents(): Promise<Event[]> {
 
 export async function getEvent(id: string): Promise<Event | null> {
   const { data, error } = await supabase
-    .from('events')
-    .select('*')
-    .eq('id', id)
+    .from("events")
+    .select("*")
+    .eq("id", id)
     .single();
 
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
@@ -587,18 +652,20 @@ export async function getEvent(id: string): Promise<Event | null> {
 
 export async function getEventsByType(eventType: EventType): Promise<Event[]> {
   const { data, error } = await supabase
-    .from('events')
-    .select('*')
-    .eq('event_type', eventType)
-    .order('event_date', { ascending: true });
+    .from("events")
+    .select("*")
+    .eq("event_type", eventType)
+    .order("event_date", { ascending: true });
 
   if (error) throw error;
   return data || [];
 }
 
-export async function createEvent(input: Omit<Event, 'id' | 'created_at'>): Promise<Event> {
+export async function createEvent(
+  input: Omit<Event, "id" | "created_at">,
+): Promise<Event> {
   const { data, error } = await supabase
-    .from('events')
+    .from("events")
     .insert(input)
     .select()
     .single();
@@ -607,11 +674,14 @@ export async function createEvent(input: Omit<Event, 'id' | 'created_at'>): Prom
   return data;
 }
 
-export async function updateEvent(id: string, input: Partial<Omit<Event, 'id' | 'created_at'>>): Promise<Event> {
+export async function updateEvent(
+  id: string,
+  input: Partial<Omit<Event, "id" | "created_at">>,
+): Promise<Event> {
   const { data, error } = await supabase
-    .from('events')
+    .from("events")
     .update(input)
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
 
@@ -620,10 +690,7 @@ export async function updateEvent(id: string, input: Partial<Omit<Event, 'id' | 
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('events')
-    .delete()
-    .eq('id', id);
+  const { error } = await supabase.from("events").delete().eq("id", id);
 
   if (error) throw error;
 }
@@ -632,14 +699,16 @@ export async function deleteEvent(id: string): Promise<void> {
 // Contributions (Edit Suggestions)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export async function getContributions(status?: ContributionStatus): Promise<Contribution[]> {
+export async function getContributions(
+  status?: ContributionStatus,
+): Promise<Contribution[]> {
   let query = supabase
-    .from('contributions')
-    .select('*')
-    .order('created_at', { ascending: false });
+    .from("contributions")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (status) {
-    query = query.eq('status', status);
+    query = query.eq("status", status);
   }
 
   const { data, error } = await query;
@@ -647,15 +716,17 @@ export async function getContributions(status?: ContributionStatus): Promise<Con
   return data || [];
 }
 
-export async function getContribution(id: string): Promise<Contribution | null> {
+export async function getContribution(
+  id: string,
+): Promise<Contribution | null> {
   const { data, error } = await supabase
-    .from('contributions')
-    .select('*')
-    .eq('id', id)
+    .from("contributions")
+    .select("*")
+    .eq("id", id)
     .single();
 
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
@@ -664,12 +735,12 @@ export async function getContribution(id: string): Promise<Contribution | null> 
 export async function createContribution(input: {
   author_id: string;
   target_person: string;
-  change_type: Contribution['change_type'];
+  change_type: Contribution["change_type"];
   changes: Record<string, unknown>;
   reason?: string;
 }): Promise<Contribution> {
   const { data, error } = await supabase
-    .from('contributions')
+    .from("contributions")
     .insert(input)
     .select()
     .single();
@@ -680,26 +751,46 @@ export async function createContribution(input: {
 
 export async function reviewContribution(
   id: string,
-  status: 'approved' | 'rejected',
+  status: "approved" | "rejected",
   reviewerId: string,
-  reviewNotes?: string
+  reviewNotes?: string,
 ): Promise<Contribution> {
   // First, get the contribution to access changes and target person
   const { data: contribution, error: fetchError } = await supabase
-    .from('contributions')
-    .select('*')
-    .eq('id', id)
+    .from("contributions")
+    .select("*")
+    .eq("id", id)
     .single();
 
   if (fetchError) throw fetchError;
 
   // If approving an update, apply the changes to the person record
-  if (status === 'approved' && contribution.change_type === 'update' && contribution.target_person) {
+  if (
+    status === "approved" &&
+    contribution.change_type === "update" &&
+    contribution.target_person
+  ) {
     const allowedFields = [
-      'display_name', 'first_name', 'middle_name', 'surname', 'pen_name', 'taboo_name',
-      'phone', 'email', 'zalo', 'facebook', 'address', 'hometown',
-      'birth_year', 'death_year', 'death_lunar', 'birth_place', 'death_place',
-      'occupation', 'biography', 'notes',
+      "display_name",
+      "first_name",
+      "middle_name",
+      "surname",
+      "pen_name",
+      "taboo_name",
+      "phone",
+      "email",
+      "zalo",
+      "facebook",
+      "address",
+      "hometown",
+      "birth_year",
+      "death_year",
+      "death_lunar",
+      "birth_place",
+      "death_place",
+      "occupation",
+      "biography",
+      "notes",
     ];
     const safeChanges: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(contribution.changes)) {
@@ -709,9 +800,9 @@ export async function reviewContribution(
     }
     if (Object.keys(safeChanges).length > 0) {
       const { error: updateError } = await supabase
-        .from('people')
+        .from("people")
         .update({ ...safeChanges, updated_at: new Date().toISOString() })
-        .eq('id', contribution.target_person);
+        .eq("id", contribution.target_person);
 
       if (updateError) throw updateError;
     }
@@ -719,14 +810,14 @@ export async function reviewContribution(
 
   // Update the contribution status
   const { data, error } = await supabase
-    .from('contributions')
+    .from("contributions")
     .update({
       status,
       reviewed_by: reviewerId,
       reviewed_at: new Date().toISOString(),
       review_notes: reviewNotes,
     })
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
 
@@ -734,12 +825,14 @@ export async function reviewContribution(
   return data;
 }
 
-export async function getContributionsByPerson(personId: string): Promise<Contribution[]> {
+export async function getContributionsByPerson(
+  personId: string,
+): Promise<Contribution[]> {
   const { data, error } = await supabase
-    .from('contributions')
-    .select('*')
-    .eq('target_person', personId)
-    .order('created_at', { ascending: false });
+    .from("contributions")
+    .select("*")
+    .eq("target_person", personId)
+    .order("created_at", { ascending: false });
 
   if (error) throw error;
   return data || [];
@@ -751,10 +844,10 @@ export async function getContributionsByPerson(personId: string): Promise<Contri
 
 export async function getMediaByPerson(personId: string): Promise<Media[]> {
   const { data, error } = await supabase
-    .from('media')
-    .select('*')
-    .eq('person_id', personId)
-    .order('sort_order', { ascending: true });
+    .from("media")
+    .select("*")
+    .eq("person_id", personId)
+    .order("sort_order", { ascending: true });
 
   if (error) throw error;
   return data || [];
@@ -762,7 +855,7 @@ export async function getMediaByPerson(personId: string): Promise<Media[]> {
 
 export async function createMedia(input: CreateMediaInput): Promise<Media> {
   const { data, error } = await supabase
-    .from('media')
+    .from("media")
     .insert(input)
     .select()
     .single();
@@ -771,11 +864,14 @@ export async function createMedia(input: CreateMediaInput): Promise<Media> {
   return data;
 }
 
-export async function updateMedia(id: string, input: Partial<CreateMediaInput>): Promise<Media> {
+export async function updateMedia(
+  id: string,
+  input: Partial<CreateMediaInput>,
+): Promise<Media> {
   const { data, error } = await supabase
-    .from('media')
+    .from("media")
     .update(input)
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
 
@@ -784,39 +880,42 @@ export async function updateMedia(id: string, input: Partial<CreateMediaInput>):
 }
 
 export async function deleteMedia(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('media')
-    .delete()
-    .eq('id', id);
+  const { error } = await supabase.from("media").delete().eq("id", id);
 
   if (error) throw error;
 }
 
-export async function setPrimaryMedia(personId: string, mediaId: string): Promise<void> {
+export async function setPrimaryMedia(
+  personId: string,
+  mediaId: string,
+): Promise<void> {
   // Reset all, then set target. If step 2 fails, restore the previous primary.
   const { data: previousPrimary } = await supabase
-    .from('media')
-    .select('id')
-    .eq('person_id', personId)
-    .eq('is_primary', true)
+    .from("media")
+    .select("id")
+    .eq("person_id", personId)
+    .eq("is_primary", true)
     .maybeSingle();
 
   const { error: resetError } = await supabase
-    .from('media')
+    .from("media")
     .update({ is_primary: false })
-    .eq('person_id', personId);
+    .eq("person_id", personId);
 
   if (resetError) throw resetError;
 
   const { error: setError } = await supabase
-    .from('media')
+    .from("media")
     .update({ is_primary: true })
-    .eq('id', mediaId);
+    .eq("id", mediaId);
 
   if (setError) {
     // Restore previous primary on failure
     if (previousPrimary) {
-      await supabase.from('media').update({ is_primary: true }).eq('id', previousPrimary.id);
+      await supabase
+        .from("media")
+        .update({ is_primary: true })
+        .eq("id", previousPrimary.id);
     }
     throw setError;
   }

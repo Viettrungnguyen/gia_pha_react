@@ -7,9 +7,9 @@
  * @updated 2026-02-26
  */
 
-import initSqlJs, { type Database } from 'sql.js';
-import fs from 'fs';
-import path from 'path';
+import initSqlJs, { type Database } from "sql.js";
+import fs from "fs";
+import path from "path";
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>> | null = null;
 
@@ -17,7 +17,13 @@ async function getSqlJs() {
   if (SQL) return SQL;
   SQL = await initSqlJs({
     locateFile: () =>
-      path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'),
+      path.join(
+        process.cwd(),
+        "node_modules",
+        "sql.js",
+        "dist",
+        "sql-wasm.wasm",
+      ),
   });
   return SQL;
 }
@@ -26,12 +32,12 @@ async function getSqlJs() {
 function loadSchema(): string {
   const schemaPath = path.join(
     process.cwd(),
-    '..',
-    'desktop',
-    'migrations',
-    '001-initial-schema.sql',
+    "..",
+    "desktop",
+    "migrations",
+    "001-initial-schema.sql",
   );
-  return fs.readFileSync(schemaPath, 'utf-8');
+  return fs.readFileSync(schemaPath, "utf-8");
 }
 
 /**
@@ -41,7 +47,7 @@ function loadSchema(): string {
 export async function createTestDb(): Promise<Database> {
   const SqlJs = await getSqlJs();
   const db = new SqlJs.Database();
-  db.run('PRAGMA foreign_keys = ON');
+  db.run("PRAGMA foreign_keys = ON");
 
   const schema = loadSchema();
   db.run(schema);
@@ -80,7 +86,15 @@ export function insertFamily(
 }
 
 /** Insert a child->family relationship */
-export function insertChild(db: Database, familyId: string, personId: string): void {
+export function insertChild(
+  db: Database,
+  familyId: string,
+  personId: string,
+): void {
   const childId = `${familyId}-${personId}`.slice(0, 36);
-  db.run(`INSERT INTO children (id, family_id, person_id) VALUES (?, ?, ?)`, [childId, familyId, personId]);
+  db.run(`INSERT INTO children (id, family_id, person_id) VALUES (?, ?, ?)`, [
+    childId,
+    familyId,
+    personId,
+  ]);
 }

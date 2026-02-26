@@ -1,45 +1,52 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useAuth } from '@/components/auth/auth-provider';
-import { toast } from 'sonner';
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/components/auth/auth-provider";
+import { toast } from "sonner";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { signUp } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (password !== confirmPassword) {
-      toast.error('Mật khẩu không khớp');
+      toast.error("Mật khẩu không khớp");
       return;
     }
-    
+
     if (password.length < 8) {
-      toast.error('Mật khẩu phải có ít nhất 8 ký tự');
+      toast.error("Mật khẩu phải có ít nhất 8 ký tự");
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     try {
       await signUp(email, password, fullName);
-      toast.success('Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.');
-      router.push('/login');
+      toast.success("Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.");
+      router.push("/login");
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Đăng ký thất bại';
+      const message =
+        error instanceof Error ? error.message : "Đăng ký thất bại";
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -105,10 +112,10 @@ export default function RegisterPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Đang đăng ký...' : 'Đăng ký'}
+              {isLoading ? "Đang đăng ký..." : "Đăng ký"}
             </Button>
           </form>
-          
+
           <div className="mt-4 text-center text-sm">
             <span className="text-muted-foreground">Đã có tài khoản? </span>
             <Link href="/login" className="text-emerald-600 hover:underline">

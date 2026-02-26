@@ -6,13 +6,19 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useStats } from '@/hooks/use-people';
-import { useFamilies } from '@/hooks/use-families';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useStats } from "@/hooks/use-people";
+import { useFamilies } from "@/hooks/use-families";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Users,
   GitBranchPlus,
@@ -22,8 +28,8 @@ import {
   Shield,
   Activity,
   TrendingUp,
-} from 'lucide-react';
-import Link from 'next/link';
+} from "lucide-react";
+import Link from "next/link";
 
 export default function AdminPage() {
   const { data: stats, isLoading: statsLoading } = useStats();
@@ -65,7 +71,9 @@ export default function AdminPage() {
             {isLoading ? (
               <Skeleton className="h-8 w-20" />
             ) : (
-              <div className="text-2xl font-bold">{stats?.totalPeople || 0}</div>
+              <div className="text-2xl font-bold">
+                {stats?.totalPeople || 0}
+              </div>
             )}
           </CardContent>
         </Card>
@@ -81,7 +89,9 @@ export default function AdminPage() {
             {isLoading ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <div className="text-2xl font-bold">{stats?.totalGenerations || 0}</div>
+              <div className="text-2xl font-bold">
+                {stats?.totalGenerations || 0}
+              </div>
             )}
           </CardContent>
         </Card>
@@ -165,7 +175,9 @@ export default function AdminPage() {
               {isLoading ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="font-semibold text-green-600">{stats?.livingCount || 0}</span>
+                <span className="font-semibold text-green-600">
+                  {stats?.livingCount || 0}
+                </span>
               )}
             </div>
             <div className="flex justify-between items-center">
@@ -173,7 +185,9 @@ export default function AdminPage() {
               {isLoading ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="font-semibold text-gray-500">{stats?.deceasedCount || 0}</span>
+                <span className="font-semibold text-gray-500">
+                  {stats?.deceasedCount || 0}
+                </span>
               )}
             </div>
             <div className="flex justify-between items-center">
@@ -192,7 +206,9 @@ export default function AdminPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Hoạt động gần đây</CardTitle>
-          <CardDescription>Các thay đổi mới nhất trong hệ thống</CardDescription>
+          <CardDescription>
+            Các thay đổi mới nhất trong hệ thống
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8 text-muted-foreground">

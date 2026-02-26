@@ -15,8 +15,8 @@ export interface SupabaseError {
 /** No rows returned for .single() query */
 export function notFoundError(): SupabaseError {
   return {
-    message: 'JSON object requested, multiple (or no) rows returned',
-    code: 'PGRST116',
+    message: "JSON object requested, multiple (or no) rows returned",
+    code: "PGRST116",
   };
 }
 
@@ -25,7 +25,7 @@ export function sqliteError(err: unknown): SupabaseError {
   const message = err instanceof Error ? err.message : String(err);
   return {
     message: `SQLite error: ${message}`,
-    code: 'SQLITE_ERROR',
+    code: "SQLITE_ERROR",
   };
 }
 
@@ -33,6 +33,6 @@ export function sqliteError(err: unknown): SupabaseError {
 export function uniqueViolationError(detail: string): SupabaseError {
   return {
     message: `duplicate key value violates unique constraint: ${detail}`,
-    code: '23505',
+    code: "23505",
   };
 }

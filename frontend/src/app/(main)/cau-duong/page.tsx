@@ -6,34 +6,64 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useCauDuongPools, useCauDuongAssignments, useEligibleMembers } from '@/hooks/use-cau-duong';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Users, RotateCcw, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
-import { CAU_DUONG_CEREMONY_LABELS, CAU_DUONG_CEREMONY_ORDER, type CauDuongStatus } from '@/types';
+import { useState } from "react";
+import {
+  useCauDuongPools,
+  useCauDuongAssignments,
+  useEligibleMembers,
+} from "@/hooks/use-cau-duong";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Calendar,
+  Users,
+  RotateCcw,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
+import {
+  CAU_DUONG_CEREMONY_LABELS,
+  CAU_DUONG_CEREMONY_ORDER,
+  type CauDuongStatus,
+} from "@/types";
 
 const currentYear = new Date().getFullYear();
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 1 + i);
 
 const STATUS_LABELS: Record<CauDuongStatus, string> = {
-  scheduled: 'Đã phân công',
-  completed: 'Đã hoàn thành',
-  delegated: 'Đã ủy quyền',
-  rescheduled: 'Đổi ngày',
-  cancelled: 'Đã hủy',
+  scheduled: "Đã phân công",
+  completed: "Đã hoàn thành",
+  delegated: "Đã ủy quyền",
+  rescheduled: "Đổi ngày",
+  cancelled: "Đã hủy",
 };
 
-const STATUS_VARIANT: Record<CauDuongStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  scheduled: 'secondary',
-  completed: 'default',
-  delegated: 'outline',
-  rescheduled: 'outline',
-  cancelled: 'destructive',
+const STATUS_VARIANT: Record<
+  CauDuongStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  scheduled: "secondary",
+  completed: "default",
+  delegated: "outline",
+  rescheduled: "outline",
+  cancelled: "destructive",
 };
 
 export default function CauDuongPage() {
@@ -43,8 +73,10 @@ export default function CauDuongPage() {
   const firstPool = pools?.[0];
   const poolId = firstPool?.id;
 
-  const { data: assignments, isLoading: assignmentsLoading } = useCauDuongAssignments(poolId, selectedYear);
-  const { data: eligibleMembers, isLoading: eligibleLoading } = useEligibleMembers(poolId, currentYear);
+  const { data: assignments, isLoading: assignmentsLoading } =
+    useCauDuongAssignments(poolId, selectedYear);
+  const { data: eligibleMembers, isLoading: eligibleLoading } =
+    useEligibleMembers(poolId, currentYear);
 
   if (poolsLoading) {
     return (
@@ -63,8 +95,12 @@ export default function CauDuongPage() {
         <Card>
           <CardContent className="py-16 text-center text-muted-foreground">
             <RotateCcw className="h-12 w-12 mx-auto mb-4 opacity-30" />
-            <p className="text-lg font-medium mb-2">Chưa thiết lập lịch Cầu đương</p>
-            <p className="text-sm">Quản trị viên cần tạo nhóm Cầu đương trong trang Admin.</p>
+            <p className="text-lg font-medium mb-2">
+              Chưa thiết lập lịch Cầu đương
+            </p>
+            <p className="text-sm">
+              Quản trị viên cần tạo nhóm Cầu đương trong trang Admin.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -84,13 +120,18 @@ export default function CauDuongPage() {
             Phân công xoay vòng chủ lễ các ngày cúng chính trong năm
           </p>
         </div>
-        <Select value={selectedYear.toString()} onValueChange={v => setSelectedYear(Number(v))}>
+        <Select
+          value={selectedYear.toString()}
+          onValueChange={(v) => setSelectedYear(Number(v))}
+        >
           <SelectTrigger className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {YEAR_OPTIONS.map(y => (
-              <SelectItem key={y} value={y.toString()}>Năm {y}</SelectItem>
+            {YEAR_OPTIONS.map((y) => (
+              <SelectItem key={y} value={y.toString()}>
+                Năm {y}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -103,7 +144,8 @@ export default function CauDuongPage() {
             <span className="font-medium">{firstPool.name}</span>
             <span className="text-muted-foreground hidden sm:inline">•</span>
             <span className="text-muted-foreground">
-              Đời {firstPool.min_generation} trở xuống • Dưới {firstPool.max_age_lunar} tuổi âm • Nam giới đã lập gia đình
+              Đời {firstPool.min_generation} trở xuống • Dưới{" "}
+              {firstPool.max_age_lunar} tuổi âm • Nam giới đã lập gia đình
             </span>
           </CardContent>
         </Card>
@@ -117,7 +159,7 @@ export default function CauDuongPage() {
           </TabsTrigger>
           <TabsTrigger value="members" className="flex items-center gap-1.5">
             <Users className="h-4 w-4" />
-            Danh sách thành viên ({eligibleMembers?.length ?? '...'})
+            Danh sách thành viên ({eligibleMembers?.length ?? "..."})
           </TabsTrigger>
         </TabsList>
 
@@ -125,21 +167,29 @@ export default function CauDuongPage() {
         <TabsContent value="schedule" className="mt-4 space-y-4">
           {assignmentsLoading ? (
             <div className="space-y-3">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="animate-pulse h-20 bg-muted rounded-lg" />
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="animate-pulse h-20 bg-muted rounded-lg"
+                />
               ))}
             </div>
           ) : (
             <>
-              {CAU_DUONG_CEREMONY_ORDER.map(ceremonyType => {
-                const assignment = assignments?.find(a => a.ceremony_type === ceremonyType);
+              {CAU_DUONG_CEREMONY_ORDER.map((ceremonyType) => {
+                const assignment = assignments?.find(
+                  (a) => a.ceremony_type === ceremonyType,
+                );
                 return (
-                  <Card key={ceremonyType} className={assignment ? '' : 'border-dashed opacity-60'}>
+                  <Card
+                    key={ceremonyType}
+                    className={assignment ? "" : "border-dashed opacity-60"}
+                  >
                     <CardContent className="py-4 px-5">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-start gap-3">
                           <div className="mt-0.5">
-                            {assignment?.status === 'completed' ? (
+                            {assignment?.status === "completed" ? (
                               <CheckCircle2 className="h-5 w-5 text-green-500" />
                             ) : assignment ? (
                               <Clock className="h-5 w-5 text-orange-400" />
@@ -148,40 +198,73 @@ export default function CauDuongPage() {
                             )}
                           </div>
                           <div>
-                            <p className="font-semibold">{CAU_DUONG_CEREMONY_LABELS[ceremonyType]}</p>
+                            <p className="font-semibold">
+                              {CAU_DUONG_CEREMONY_LABELS[ceremonyType]}
+                            </p>
                             {assignment ? (
                               <div className="mt-1 text-sm text-muted-foreground space-y-0.5">
                                 <p>
                                   <span className="font-medium text-foreground">
-                                    {assignment.host_person?.display_name ?? '—'}
+                                    {assignment.host_person?.display_name ??
+                                      "—"}
                                   </span>
-                                  {assignment.actual_host_person && assignment.actual_host_person.id !== assignment.host_person?.id && (
-                                    <span className="ml-2 text-xs">
-                                      (Ủy quyền: <span className="font-medium">{assignment.actual_host_person.display_name}</span>)
-                                    </span>
-                                  )}
+                                  {assignment.actual_host_person &&
+                                    assignment.actual_host_person.id !==
+                                      assignment.host_person?.id && (
+                                      <span className="ml-2 text-xs">
+                                        (Ủy quyền:{" "}
+                                        <span className="font-medium">
+                                          {
+                                            assignment.actual_host_person
+                                              .display_name
+                                          }
+                                        </span>
+                                        )
+                                      </span>
+                                    )}
                                 </p>
                                 {assignment.reason && (
-                                  <p className="text-xs italic">{assignment.reason}</p>
+                                  <p className="text-xs italic">
+                                    {assignment.reason}
+                                  </p>
                                 )}
                                 {assignment.scheduled_date && (
-                                  <p className="text-xs">Dự kiến: {new Date(assignment.scheduled_date).toLocaleDateString('vi-VN')}</p>
+                                  <p className="text-xs">
+                                    Dự kiến:{" "}
+                                    {new Date(
+                                      assignment.scheduled_date,
+                                    ).toLocaleDateString("vi-VN")}
+                                  </p>
                                 )}
-                                {assignment.actual_date && assignment.actual_date !== assignment.scheduled_date && (
-                                  <p className="text-xs text-orange-600">Thực hiện: {new Date(assignment.actual_date).toLocaleDateString('vi-VN')}</p>
-                                )}
+                                {assignment.actual_date &&
+                                  assignment.actual_date !==
+                                    assignment.scheduled_date && (
+                                    <p className="text-xs text-orange-600">
+                                      Thực hiện:{" "}
+                                      {new Date(
+                                        assignment.actual_date,
+                                      ).toLocaleDateString("vi-VN")}
+                                    </p>
+                                  )}
                                 {assignment.notes && (
-                                  <p className="text-xs text-muted-foreground">{assignment.notes}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {assignment.notes}
+                                  </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="text-sm text-muted-foreground mt-1">Chưa phân công</p>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                Chưa phân công
+                              </p>
                             )}
                           </div>
                         </div>
 
                         {assignment && (
-                          <Badge variant={STATUS_VARIANT[assignment.status]} className="self-start sm:self-center">
+                          <Badge
+                            variant={STATUS_VARIANT[assignment.status]}
+                            className="self-start sm:self-center"
+                          >
                             {STATUS_LABELS[assignment.status]}
                           </Badge>
                         )}
@@ -200,14 +283,18 @@ export default function CauDuongPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Danh sách xoay vòng</CardTitle>
               <CardDescription>
-                Thứ tự theo cây gia phả (DFS preorder) — đời trên trước, trong mỗi đời theo thứ tự gia đình
+                Thứ tự theo cây gia phả (DFS preorder) — đời trên trước, trong
+                mỗi đời theo thứ tự gia đình
               </CardDescription>
             </CardHeader>
             <CardContent>
               {eligibleLoading ? (
                 <div className="space-y-2">
-                  {[1, 2, 3, 4, 5].map(i => (
-                    <div key={i} className="animate-pulse h-10 bg-muted rounded" />
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="animate-pulse h-10 bg-muted rounded"
+                    />
                   ))}
                 </div>
               ) : !eligibleMembers || eligibleMembers.length === 0 ? (
@@ -226,18 +313,28 @@ export default function CauDuongPage() {
                           {idx + 1}.
                         </span>
                         <div>
-                          <p className="font-medium">{member.person.display_name}</p>
+                          <p className="font-medium">
+                            {member.person.display_name}
+                          </p>
                           <p className="text-xs text-muted-foreground">
                             Đời {member.person.generation}
-                            {member.person.chi ? ` • Chi ${member.person.chi}` : ''}
-                            {member.person.hometown ? ` • ${member.person.hometown}` : ''}
+                            {member.person.chi
+                              ? ` • Chi ${member.person.chi}`
+                              : ""}
+                            {member.person.hometown
+                              ? ` • ${member.person.hometown}`
+                              : ""}
                           </p>
                         </div>
                       </div>
                       <div className="text-right text-xs text-muted-foreground">
-                        {member.ageLunar > 0 && <span>{member.ageLunar} tuổi âm</span>}
+                        {member.ageLunar > 0 && (
+                          <span>{member.ageLunar} tuổi âm</span>
+                        )}
                         {member.person.birth_year && (
-                          <p className="text-muted-foreground/60">sinh {member.person.birth_year}</p>
+                          <p className="text-muted-foreground/60">
+                            sinh {member.person.birth_year}
+                          </p>
                         )}
                       </div>
                     </div>

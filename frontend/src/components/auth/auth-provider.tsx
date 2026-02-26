@@ -1,10 +1,17 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
-import { supabase } from '@/lib/supabase';
-import { getProfile } from '@/lib/supabase-data';
-import type { User, Session } from '@supabase/supabase-js';
-import type { Profile } from '@/types';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  type ReactNode,
+} from "react";
+import { supabase } from "@/lib/supabase";
+import { getProfile } from "@/lib/supabase-data";
+import type { User, Session } from "@supabase/supabase-js";
+import type { Profile } from "@/types";
 
 interface AuthContextValue {
   user: User | null;
@@ -25,7 +32,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   try {
     return await getProfile(userId);
   } catch (error) {
-    console.error('Error fetching profile:', error);
+    console.error("Error fetching profile:", error);
     return null;
   }
 }
@@ -55,25 +62,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, s) => {
-        setSession(s);
-        setUser(s?.user ?? null);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, s) => {
+      setSession(s);
+      setUser(s?.user ?? null);
 
-        if (s?.user) {
-          const p = await fetchProfile(s.user.id);
-          setProfile(p);
-        } else {
-          setProfile(null);
-        }
+      if (s?.user) {
+        const p = await fetchProfile(s.user.id);
+        setProfile(p);
+      } else {
+        setProfile(null);
       }
-    );
+    });
 
     return () => subscription.unsubscribe();
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) throw error;
   };
 
@@ -93,8 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
-  const isAdmin = profile?.role === 'admin';
-  const isEditor = profile?.role === 'admin' || profile?.role === 'editor';
+  const isAdmin = profile?.role === "admin";
+  const isEditor = profile?.role === "admin" || profile?.role === "editor";
 
   return (
     <AuthContext.Provider
@@ -119,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }

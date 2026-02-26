@@ -7,22 +7,24 @@
  * @updated 2026-02-26
  */
 
-import initSqlJs, { type Database } from 'sql.js';
-import path from 'path';
-import fs from 'fs';
-import os from 'os';
+import initSqlJs, { type Database } from "sql.js";
+import path from "path";
+import fs from "fs";
+import os from "os";
 
 let db: Database | null = null;
 let dbPromise: Promise<Database> | null = null;
-let dbPath: string = '';
+let dbPath: string = "";
 
 function getDataDir(): string {
-  return process.env.DESKTOP_DATA_DIR || path.join(os.homedir(), 'AncestorTree');
+  return (
+    process.env.DESKTOP_DATA_DIR || path.join(os.homedir(), "AncestorTree")
+  );
 }
 
 function getDbPath(): string {
   if (!dbPath) {
-    dbPath = path.join(getDataDir(), 'data', 'ancestortree.db');
+    dbPath = path.join(getDataDir(), "data", "ancestortree.db");
   }
   return dbPath;
 }
@@ -44,7 +46,14 @@ export async function getDatabase(): Promise<Database> {
 
 async function initDatabase(): Promise<Database> {
   const SQL = await initSqlJs({
-    locateFile: () => path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'),
+    locateFile: () =>
+      path.join(
+        process.cwd(),
+        "node_modules",
+        "sql.js",
+        "dist",
+        "sql-wasm.wasm",
+      ),
   });
 
   const filePath = getDbPath();
@@ -61,8 +70,8 @@ async function initDatabase(): Promise<Database> {
     database = new SQL.Database();
   }
 
-  database.run('PRAGMA journal_mode = MEMORY');
-  database.run('PRAGMA foreign_keys = ON');
+  database.run("PRAGMA journal_mode = MEMORY");
+  database.run("PRAGMA foreign_keys = ON");
 
   // Run migrations on init (CTO B-1: must run inside Next.js process, not Electron main)
   // Pass database explicitly since module-level `db` is not yet assigned at this point.
@@ -82,7 +91,7 @@ export function flushToDisk(database?: Database): void {
   if (!target) return;
 
   const filePath = getDbPath();
-  const tmpPath = filePath + '.tmp';
+  const tmpPath = filePath + ".tmp";
 
   const data = target.export();
   const buffer = Buffer.from(data);
@@ -117,29 +126,32 @@ function applyMigrations(database: Database): void {
   // - Fallback: relative path from Next.js cwd (dev only)
   const migrationsDirs = [
     process.env.MIGRATIONS_DIR,
-    path.join(process.cwd(), '..', 'desktop', 'migrations'),
+    path.join(process.cwd(), "..", "desktop", "migrations"),
   ].filter(Boolean) as string[];
 
   for (const dir of migrationsDirs) {
     if (!fs.existsSync(dir)) continue;
 
-    const migrationFiles = fs.readdirSync(dir)
-      .filter(f => f.endsWith('.sql'))
+    const migrationFiles = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
       .sort();
 
     if (migrationFiles.length === 0) continue;
 
     let applied = false;
     for (const file of migrationFiles) {
-      const checkStmt = database.prepare('SELECT 1 FROM _migrations WHERE name = ?');
+      const checkStmt = database.prepare(
+        "SELECT 1 FROM _migrations WHERE name = ?",
+      );
       checkStmt.bind([file]);
       const isApplied = checkStmt.step();
       checkStmt.free();
 
       if (!isApplied) {
-        const sql = fs.readFileSync(path.join(dir, file), 'utf-8');
+        const sql = fs.readFileSync(path.join(dir, file), "utf-8");
         database.exec(sql);
-        database.run('INSERT INTO _migrations (name) VALUES (?)', [file]);
+        database.run("INSERT INTO _migrations (name) VALUES (?)", [file]);
         applied = true;
       }
     }

@@ -6,74 +6,92 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import { usePeople, useStats } from '@/hooks/use-people';
-import { PersonCard } from '@/components/people/person-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Filter, Users, Plus, X } from 'lucide-react';
-import Link from 'next/link';
+import { useState, useMemo } from "react";
+import { usePeople, useStats } from "@/hooks/use-people";
+import { PersonCard } from "@/components/people/person-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Filter, Users, Plus, X } from "lucide-react";
+import Link from "next/link";
 
 export default function PeoplePage() {
   const { data: people, isLoading, error } = usePeople();
   const { data: stats } = useStats();
-  
-  const [search, setSearch] = useState('');
-  const [generationFilter, setGenerationFilter] = useState<string>('all');
-  const [chiFilter, setChiFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const [search, setSearch] = useState("");
+  const [generationFilter, setGenerationFilter] = useState<string>("all");
+  const [chiFilter, setChiFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   // Get unique generations and chi values
   const generations = useMemo(() => {
     if (!people) return [];
-    return [...new Set(people.map(p => p.generation))].sort((a, b) => a - b);
+    return [...new Set(people.map((p) => p.generation))].sort((a, b) => a - b);
   }, [people]);
 
   const chiValues = useMemo(() => {
     if (!people) return [];
-    return [...new Set(people.filter(p => p.chi).map(p => p.chi!))].sort((a, b) => a - b);
+    return [...new Set(people.filter((p) => p.chi).map((p) => p.chi!))].sort(
+      (a, b) => a - b,
+    );
   }, [people]);
 
   // Filter people
   const filteredPeople = useMemo(() => {
     if (!people) return [];
-    
-    return people.filter(person => {
+
+    return people.filter((person) => {
       // Search filter
-      if (search && !person.display_name.toLowerCase().includes(search.toLowerCase())) {
+      if (
+        search &&
+        !person.display_name.toLowerCase().includes(search.toLowerCase())
+      ) {
         return false;
       }
-      
+
       // Generation filter
-      if (generationFilter !== 'all' && person.generation !== parseInt(generationFilter)) {
+      if (
+        generationFilter !== "all" &&
+        person.generation !== parseInt(generationFilter)
+      ) {
         return false;
       }
-      
+
       // Chi filter
-      if (chiFilter !== 'all' && person.chi !== parseInt(chiFilter)) {
+      if (chiFilter !== "all" && person.chi !== parseInt(chiFilter)) {
         return false;
       }
-      
+
       // Status filter
-      if (statusFilter === 'living' && !person.is_living) return false;
-      if (statusFilter === 'deceased' && person.is_living) return false;
-      
+      if (statusFilter === "living" && !person.is_living) return false;
+      if (statusFilter === "deceased" && person.is_living) return false;
+
       return true;
     });
   }, [people, search, generationFilter, chiFilter, statusFilter]);
 
-  const hasFilters = search || generationFilter !== 'all' || chiFilter !== 'all' || statusFilter !== 'all';
+  const hasFilters =
+    search ||
+    generationFilter !== "all" ||
+    chiFilter !== "all" ||
+    statusFilter !== "all";
 
   const clearFilters = () => {
-    setSearch('');
-    setGenerationFilter('all');
-    setChiFilter('all');
-    setStatusFilter('all');
+    setSearch("");
+    setGenerationFilter("all");
+    setChiFilter("all");
+    setStatusFilter("all");
   };
 
   if (error) {
@@ -81,7 +99,9 @@ export default function PeoplePage() {
       <div className="container mx-auto p-4">
         <Card className="border-destructive">
           <CardContent className="pt-6">
-            <p className="text-destructive">Lỗi khi tải dữ liệu: {error.message}</p>
+            <p className="text-destructive">
+              Lỗi khi tải dữ liệu: {error.message}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -98,7 +118,9 @@ export default function PeoplePage() {
             Thành viên
           </h1>
           <p className="text-muted-foreground">
-            {stats ? `${stats.totalPeople} người trong ${stats.totalGenerations} đời` : 'Đang tải...'}
+            {stats
+              ? `${stats.totalPeople} người trong ${stats.totalGenerations} đời`
+              : "Đang tải..."}
           </p>
         </div>
         <Button asChild>
@@ -128,16 +150,19 @@ export default function PeoplePage() {
               className="pl-9"
             />
           </div>
-          
+
           {/* Filter selects */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Select value={generationFilter} onValueChange={setGenerationFilter}>
+            <Select
+              value={generationFilter}
+              onValueChange={setGenerationFilter}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Chọn đời" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả đời</SelectItem>
-                {generations.map(gen => (
+                {generations.map((gen) => (
                   <SelectItem key={gen} value={gen.toString()}>
                     Đời {gen}
                   </SelectItem>
@@ -151,7 +176,7 @@ export default function PeoplePage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả chi</SelectItem>
-                {chiValues.map(chi => (
+                {chiValues.map((chi) => (
                   <SelectItem key={chi} value={chi.toString()}>
                     Chi {chi}
                   </SelectItem>
@@ -184,9 +209,11 @@ export default function PeoplePage() {
       {/* Results */}
       <div>
         <p className="text-sm text-muted-foreground mb-4">
-          {isLoading ? 'Đang tải...' : `Hiển thị ${filteredPeople.length} người`}
+          {isLoading
+            ? "Đang tải..."
+            : `Hiển thị ${filteredPeople.length} người`}
         </p>
-        
+
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
@@ -226,7 +253,7 @@ export default function PeoplePage() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredPeople.map(person => (
+            {filteredPeople.map((person) => (
               <PersonCard key={person.id} person={person} />
             ))}
           </div>

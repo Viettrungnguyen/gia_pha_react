@@ -6,31 +6,45 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useClanArticles } from '@/hooks/use-clan-articles';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
-import { ScrollText, BookOpen, MessageCircle, Star } from 'lucide-react';
-import type { ClanArticle, ClanArticleCategory } from '@/types';
+import { useState } from "react";
+import { useClanArticles } from "@/hooks/use-clan-articles";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { ScrollText, BookOpen, MessageCircle, Star } from "lucide-react";
+import type { ClanArticle, ClanArticleCategory } from "@/types";
 
-const TABS: { value: ClanArticleCategory; label: string; icon: typeof ScrollText }[] = [
-  { value: 'gia_huan', label: 'Gia huấn', icon: BookOpen },
-  { value: 'quy_uoc', label: 'Quy ước', icon: ScrollText },
-  { value: 'loi_dan', label: 'Lời dặn con cháu', icon: MessageCircle },
+const TABS: {
+  value: ClanArticleCategory;
+  label: string;
+  icon: typeof ScrollText;
+}[] = [
+  { value: "gia_huan", label: "Gia huấn", icon: BookOpen },
+  { value: "quy_uoc", label: "Quy ước", icon: ScrollText },
+  { value: "loi_dan", label: "Lời dặn con cháu", icon: MessageCircle },
 ];
 
-function ArticleCard({ article, index }: { article: ClanArticle; index?: number }) {
+function ArticleCard({
+  article,
+  index,
+}: {
+  article: ClanArticle;
+  index?: number;
+}) {
   return (
     <div className="py-4">
       <div className="flex items-start gap-2">
-        {article.is_featured && <Star className="h-4 w-4 text-amber-500 mt-1 shrink-0" />}
+        {article.is_featured && (
+          <Star className="h-4 w-4 text-amber-500 mt-1 shrink-0" />
+        )}
         <div className="flex-1">
           <h3 className="font-semibold text-base">
-            {index != null && <span className="text-muted-foreground mr-2">{index}.</span>}
+            {index != null && (
+              <span className="text-muted-foreground mr-2">{index}.</span>
+            )}
             {article.title}
           </h3>
           <div className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
@@ -44,9 +58,10 @@ function ArticleCard({ article, index }: { article: ClanArticle; index?: number 
 
 function FeaturedQuote({ article }: { article: ClanArticle }) {
   // Show first 200 chars as a featured quote
-  const excerpt = article.content.length > 200
-    ? article.content.slice(0, 200) + '...'
-    : article.content;
+  const excerpt =
+    article.content.length > 200
+      ? article.content.slice(0, 200) + "..."
+      : article.content;
 
   return (
     <Card className="border-amber-200 bg-amber-50/50">
@@ -55,15 +70,17 @@ function FeaturedQuote({ article }: { article: ClanArticle }) {
         <blockquote className="text-base italic text-amber-900 leading-relaxed">
           &ldquo;{excerpt}&rdquo;
         </blockquote>
-        <p className="mt-3 text-sm font-medium text-amber-700">— {article.title}</p>
+        <p className="mt-3 text-sm font-medium text-amber-700">
+          — {article.title}
+        </p>
       </CardContent>
     </Card>
   );
 }
 
 function ArticleList({ articles }: { articles: ClanArticle[] }) {
-  const featured = articles.filter(a => a.is_featured);
-  const regular = articles.filter(a => !a.is_featured);
+  const featured = articles.filter((a) => a.is_featured);
+  const regular = articles.filter((a) => !a.is_featured);
 
   if (articles.length === 0) {
     return (
@@ -78,7 +95,7 @@ function ArticleList({ articles }: { articles: ClanArticle[] }) {
     <div className="space-y-6">
       {featured.length > 0 && (
         <div className="space-y-4">
-          {featured.map(a => (
+          {featured.map((a) => (
             <FeaturedQuote key={a.id} article={a} />
           ))}
         </div>
@@ -96,7 +113,7 @@ function ArticleList({ articles }: { articles: ClanArticle[] }) {
 }
 
 export default function CharterPage() {
-  const [activeTab, setActiveTab] = useState<ClanArticleCategory>('gia_huan');
+  const [activeTab, setActiveTab] = useState<ClanArticleCategory>("gia_huan");
   const { data: articles, isLoading } = useClanArticles(activeTab);
 
   if (isLoading) {
@@ -116,14 +133,19 @@ export default function CharterPage() {
           <ScrollText className="h-6 w-6" />
           Hương ước Dòng họ
         </h1>
-        <p className="text-muted-foreground">Gia huấn, quy ước và lời dặn dò từ tổ tiên</p>
+        <p className="text-muted-foreground">
+          Gia huấn, quy ước và lời dặn dò từ tổ tiên
+        </p>
       </div>
 
       <Separator />
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ClanArticleCategory)}>
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as ClanArticleCategory)}
+      >
         <TabsList className="w-full">
-          {TABS.map(tab => (
+          {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} className="flex-1">
               <tab.icon className="h-4 w-4 mr-1" />
               {tab.label}
@@ -131,7 +153,7 @@ export default function CharterPage() {
           ))}
         </TabsList>
 
-        {TABS.map(tab => (
+        {TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value} className="mt-6">
             <Card>
               <CardHeader>

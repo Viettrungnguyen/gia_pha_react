@@ -6,23 +6,28 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getClanArticles,
   getFeaturedArticles,
   createClanArticle,
   updateClanArticle,
   deleteClanArticle,
-} from '@/lib/supabase-data-charter';
-import type { ClanArticleCategory, CreateClanArticleInput, UpdateClanArticleInput } from '@/types';
+} from "@/lib/supabase-data-charter";
+import type {
+  ClanArticleCategory,
+  CreateClanArticleInput,
+  UpdateClanArticleInput,
+} from "@/types";
 
 export const clanArticleKeys = {
-  all: ['clan-articles'] as const,
-  lists: () => [...clanArticleKeys.all, 'list'] as const,
-  list: (category?: ClanArticleCategory) => [...clanArticleKeys.lists(), { category }] as const,
-  featured: () => [...clanArticleKeys.all, 'featured'] as const,
+  all: ["clan-articles"] as const,
+  lists: () => [...clanArticleKeys.all, "list"] as const,
+  list: (category?: ClanArticleCategory) =>
+    [...clanArticleKeys.lists(), { category }] as const,
+  featured: () => [...clanArticleKeys.all, "featured"] as const,
 };
 
 export function useClanArticles(category?: ClanArticleCategory) {
@@ -53,8 +58,13 @@ export function useCreateClanArticle() {
 export function useUpdateClanArticle() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateClanArticleInput }) =>
-      updateClanArticle(id, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateClanArticleInput;
+    }) => updateClanArticle(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: clanArticleKeys.all });
     },

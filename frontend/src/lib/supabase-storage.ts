@@ -6,36 +6,41 @@
  * @updated 2026-02-25
  */
 
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 
-const BUCKET_NAME = 'media';
+const BUCKET_NAME = "media";
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export class StorageError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'StorageError';
+    this.name = "StorageError";
   }
 }
 
-export async function uploadFile(file: File, personId: string): Promise<string> {
+export async function uploadFile(
+  file: File,
+  personId: string,
+): Promise<string> {
   if (file.size > MAX_FILE_SIZE) {
-    throw new StorageError('File quá lớn. Tối đa 5MB.');
+    throw new StorageError("File quá lớn. Tối đa 5MB.");
   }
 
   if (!ALLOWED_TYPES.includes(file.type)) {
-    throw new StorageError('Định dạng không hỗ trợ. Chấp nhận: JPEG, PNG, WebP, GIF.');
+    throw new StorageError(
+      "Định dạng không hỗ trợ. Chấp nhận: JPEG, PNG, WebP, GIF.",
+    );
   }
 
-  const ext = file.name.split('.').pop() || 'jpg';
+  const ext = file.name.split(".").pop() || "jpg";
   const timestamp = Date.now();
   const path = `people/${personId}/${timestamp}.${ext}`;
 
   const { error } = await supabase.storage
     .from(BUCKET_NAME)
     .upload(path, file, {
-      cacheControl: '3600',
+      cacheControl: "3600",
       upsert: false,
     });
 
@@ -58,9 +63,7 @@ export async function deleteFile(url: string): Promise<void> {
   }
 
   const path = decodeURIComponent(url.slice(idx + bucketUrl.length));
-  const { error } = await supabase.storage
-    .from(BUCKET_NAME)
-    .remove([path]);
+  const { error } = await supabase.storage.from(BUCKET_NAME).remove([path]);
 
   if (error) throw new StorageError(error.message);
 }

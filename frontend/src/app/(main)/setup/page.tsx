@@ -1,4 +1,4 @@
-'use client';
+"use client";
 /**
  * @project AncestorTree
  * @file src/app/(main)/setup/page.tsx
@@ -9,39 +9,44 @@
  * @updated 2026-02-26
  */
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { TreePine, Upload, Plus, CheckCircle2, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { TreePine, Upload, Plus, CheckCircle2, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
-type Step = 'welcome' | 'choice' | 'importing' | 'done';
+type Step = "welcome" | "choice" | "importing" | "done";
 
 export default function SetupPage() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>('welcome');
-  const [importResult, setImportResult] = useState<{ total_inserted?: number } | null>(null);
+  const [step, setStep] = useState<Step>("welcome");
+  const [importResult, setImportResult] = useState<{
+    total_inserted?: number;
+  } | null>(null);
 
   // Redirect to home if not in desktop mode
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_DESKTOP_MODE !== 'true') {
-      router.replace('/');
+    if (process.env.NEXT_PUBLIC_DESKTOP_MODE !== "true") {
+      router.replace("/");
     }
   }, [router]);
 
   const handleImport = async (file: File) => {
-    setStep('importing');
+    setStep("importing");
     try {
       const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/desktop-import', { method: 'POST', body: formData });
+      formData.append("file", file);
+      const res = await fetch("/api/desktop-import", {
+        method: "POST",
+        body: formData,
+      });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Import thất bại');
+      if (!res.ok) throw new Error(data.error || "Import thất bại");
       setImportResult(data);
-      setStep('done');
+      setStep("done");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Import thất bại');
-      setStep('choice');
+      toast.error(err instanceof Error ? err.message : "Import thất bại");
+      setStep("choice");
     }
   };
 
@@ -51,19 +56,18 @@ export default function SetupPage() {
   };
 
   const handleStartFresh = () => {
-    setStep('done');
+    setStep("done");
   };
 
   const handleFinish = () => {
-    router.replace('/tree');
+    router.replace("/tree");
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
-
         {/* Step: Welcome */}
-        {step === 'welcome' && (
+        {step === "welcome" && (
           <div className="text-center space-y-6">
             <div className="flex justify-center">
               <div className="w-24 h-24 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
@@ -71,19 +75,25 @@ export default function SetupPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight">Gia Phả Điện Tử</h1>
+              <h1 className="text-3xl font-bold tracking-tight">
+                Gia Phả Điện Tử
+              </h1>
               <p className="text-muted-foreground">
                 Chào mừng! Đây là lần đầu tiên bạn sử dụng ứng dụng.
               </p>
             </div>
-            <Button size="lg" className="w-full" onClick={() => setStep('choice')}>
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => setStep("choice")}
+            >
               Bắt đầu <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </div>
         )}
 
         {/* Step: Choice */}
-        {step === 'choice' && (
+        {step === "choice" && (
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-bold">Bạn muốn làm gì?</h2>
@@ -108,7 +118,11 @@ export default function SetupPage() {
                   <div>
                     <p className="font-semibold">Nhập từ file backup</p>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                      Khôi phục dữ liệu từ file <code className="text-xs bg-muted px-1 py-0.5 rounded">.zip</code> đã xuất trước đó.
+                      Khôi phục dữ liệu từ file{" "}
+                      <code className="text-xs bg-muted px-1 py-0.5 rounded">
+                        .zip
+                      </code>{" "}
+                      đã xuất trước đó.
                     </p>
                   </div>
                 </div>
@@ -134,20 +148,22 @@ export default function SetupPage() {
         )}
 
         {/* Step: Importing */}
-        {step === 'importing' && (
+        {step === "importing" && (
           <div className="text-center space-y-4">
             <div className="flex justify-center">
               <div className="w-16 h-16 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" />
             </div>
             <div className="space-y-1">
               <h2 className="text-xl font-semibold">Đang nhập dữ liệu...</h2>
-              <p className="text-sm text-muted-foreground">Vui lòng chờ trong giây lát.</p>
+              <p className="text-sm text-muted-foreground">
+                Vui lòng chờ trong giây lát.
+              </p>
             </div>
           </div>
         )}
 
         {/* Step: Done */}
-        {step === 'done' && (
+        {step === "done" && (
           <div className="text-center space-y-6">
             <div className="flex justify-center">
               <CheckCircle2 className="w-20 h-20 text-emerald-500" />
@@ -156,11 +172,16 @@ export default function SetupPage() {
               <h2 className="text-2xl font-bold">Sẵn sàng!</h2>
               {importResult ? (
                 <p className="text-muted-foreground">
-                  Đã nhập <span className="font-semibold text-foreground">{importResult.total_inserted}</span> bản ghi thành công.
+                  Đã nhập{" "}
+                  <span className="font-semibold text-foreground">
+                    {importResult.total_inserted}
+                  </span>{" "}
+                  bản ghi thành công.
                 </p>
               ) : (
                 <p className="text-muted-foreground">
-                  Ứng dụng đã được thiết lập. Bắt đầu thêm thành viên vào gia phả.
+                  Ứng dụng đã được thiết lập. Bắt đầu thêm thành viên vào gia
+                  phả.
                 </p>
               )}
             </div>
@@ -169,7 +190,6 @@ export default function SetupPage() {
             </Button>
           </div>
         )}
-
       </div>
     </div>
   );

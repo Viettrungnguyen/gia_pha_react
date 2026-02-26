@@ -6,20 +6,25 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useRef, useState } from 'react';
-import Image from 'next/image';
-import { usePersonMedia, useUploadMedia, useDeleteMedia, useSetPrimaryMedia } from '@/hooks/use-media';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { useRef, useState } from "react";
+import Image from "next/image";
+import {
+  usePersonMedia,
+  useUploadMedia,
+  useDeleteMedia,
+  useSetPrimaryMedia,
+} from "@/hooks/use-media";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,10 +35,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { ImagePlus, Trash2, Star, Loader2, ImageIcon } from 'lucide-react';
-import { toast } from 'sonner';
-import type { Media } from '@/types';
+} from "@/components/ui/alert-dialog";
+import { ImagePlus, Trash2, Star, Loader2, ImageIcon } from "lucide-react";
+import { toast } from "sonner";
+import type { Media } from "@/types";
 
 interface PhotoGalleryProps {
   personId: string;
@@ -55,13 +60,13 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
 
     try {
       await uploadMutation.mutateAsync({ file, personId });
-      toast.success('Tải ảnh lên thành công');
+      toast.success("Tải ảnh lên thành công");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi khi tải ảnh lên');
+      toast.error(err instanceof Error ? err.message : "Lỗi khi tải ảnh lên");
     }
 
     // Reset input
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleDelete = async (photo: Media) => {
@@ -72,9 +77,9 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
         personId: photo.person_id,
       });
       setSelectedPhoto(null);
-      toast.success('Đã xóa ảnh');
+      toast.success("Đã xóa ảnh");
     } catch {
-      toast.error('Lỗi khi xóa ảnh');
+      toast.error("Lỗi khi xóa ảnh");
     }
   };
 
@@ -84,9 +89,9 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
         personId: photo.person_id,
         mediaId: photo.id,
       });
-      toast.success('Đã đặt làm ảnh chính');
+      toast.success("Đã đặt làm ảnh chính");
     } catch {
-      toast.error('Lỗi khi đặt ảnh chính');
+      toast.error("Lỗi khi đặt ảnh chính");
     }
   };
 
@@ -151,7 +156,7 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
                 >
                   <Image
                     src={photo.url}
-                    alt={photo.caption || 'Ảnh'}
+                    alt={photo.caption || "Ảnh"}
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
@@ -176,16 +181,19 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
       </Card>
 
       {/* Photo preview dialog */}
-      <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
+      <Dialog
+        open={!!selectedPhoto}
+        onOpenChange={() => setSelectedPhoto(null)}
+      >
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{selectedPhoto?.caption || 'Xem ảnh'}</DialogTitle>
+            <DialogTitle>{selectedPhoto?.caption || "Xem ảnh"}</DialogTitle>
           </DialogHeader>
           {selectedPhoto && (
             <div className="space-y-4">
               <Image
                 src={selectedPhoto.url}
-                alt={selectedPhoto.caption || 'Ảnh'}
+                alt={selectedPhoto.caption || "Ảnh"}
                 width={800}
                 height={600}
                 className="w-full rounded-lg"
@@ -224,7 +232,7 @@ export function PhotoGallery({ personId, canEdit }: PhotoGalleryProps) {
                           onClick={() => handleDelete(selectedPhoto)}
                           disabled={deleteMutation.isPending}
                         >
-                          {deleteMutation.isPending ? 'Đang xóa...' : 'Xóa'}
+                          {deleteMutation.isPending ? "Đang xóa..." : "Xóa"}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

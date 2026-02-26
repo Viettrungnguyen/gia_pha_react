@@ -6,16 +6,33 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { useTreeData } from '@/hooks/use-families';
-import { generateGedcom, validateGedcom, downloadGedcom } from '@/lib/gedcom-export';
-import { Download, FileText, BookOpen, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useTreeData } from "@/hooks/use-families";
+import {
+  generateGedcom,
+  validateGedcom,
+  downloadGedcom,
+} from "@/lib/gedcom-export";
+import {
+  Download,
+  FileText,
+  BookOpen,
+  Loader2,
+  CheckCircle2,
+  AlertTriangle,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export default function DocumentsPage() {
   const { data: treeData, isLoading: isTreeLoading } = useTreeData();
@@ -23,7 +40,7 @@ export default function DocumentsPage() {
 
   const handleExportGedcom = () => {
     if (!treeData) {
-      toast.error('Chưa có dữ liệu gia phả để xuất');
+      toast.error("Chưa có dữ liệu gia phả để xuất");
       return;
     }
 
@@ -33,26 +50,31 @@ export default function DocumentsPage() {
       const validation = validateGedcom(content);
 
       if (!validation.valid) {
-        toast.warning(`File GEDCOM có ${validation.errors.length} cảnh báo nhưng vẫn có thể sử dụng`);
+        toast.warning(
+          `File GEDCOM có ${validation.errors.length} cảnh báo nhưng vẫn có thể sử dụng`,
+        );
       }
 
       downloadGedcom(content);
-      toast.success('Xuất file GEDCOM thành công');
+      toast.success("Xuất file GEDCOM thành công");
     } catch {
-      toast.error('Lỗi khi xuất file GEDCOM');
+      toast.error("Lỗi khi xuất file GEDCOM");
     } finally {
       setIsExporting(false);
     }
   };
 
-  const peopleCount = treeData?.people.filter(p => p.privacy_level !== 2).length || 0;
+  const peopleCount =
+    treeData?.people.filter((p) => p.privacy_level !== 2).length || 0;
   const familyCount = treeData?.families.length || 0;
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Tài liệu</h1>
-        <p className="text-muted-foreground">Lưu trữ, xuất dữ liệu và in ấn gia phả</p>
+        <p className="text-muted-foreground">
+          Lưu trữ, xuất dữ liệu và in ấn gia phả
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -65,14 +87,17 @@ export default function DocumentsPage() {
               </div>
               <div>
                 <CardTitle>Xuất GEDCOM</CardTitle>
-                <CardDescription>Xuất dữ liệu theo chuẩn quốc tế GEDCOM 5.5.1</CardDescription>
+                <CardDescription>
+                  Xuất dữ liệu theo chuẩn quốc tế GEDCOM 5.5.1
+                </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              File GEDCOM (.ged) là chuẩn trao đổi dữ liệu phả hệ quốc tế,
-              tương thích với hầu hết phần mềm gia phả như FamilySearch, Gramps, MyHeritage.
+              File GEDCOM (.ged) là chuẩn trao đổi dữ liệu phả hệ quốc tế, tương
+              thích với hầu hết phần mềm gia phả như FamilySearch, Gramps,
+              MyHeritage.
             </p>
 
             {treeData && (
@@ -90,7 +115,9 @@ export default function DocumentsPage() {
 
             <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-2 rounded">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>Thông tin cá nhân (privacy_level = 2) sẽ không được xuất</span>
+              <span>
+                Thông tin cá nhân (privacy_level = 2) sẽ không được xuất
+              </span>
             </div>
 
             <Button
@@ -103,7 +130,7 @@ export default function DocumentsPage() {
               ) : (
                 <Download className="h-4 w-4 mr-2" />
               )}
-              {isTreeLoading ? 'Đang tải dữ liệu...' : 'Tải file GEDCOM'}
+              {isTreeLoading ? "Đang tải dữ liệu..." : "Tải file GEDCOM"}
             </Button>
           </CardContent>
         </Card>
@@ -117,7 +144,9 @@ export default function DocumentsPage() {
               </div>
               <div>
                 <CardTitle>Gia Phả Sách</CardTitle>
-                <CardDescription>Xem và in gia phả dạng sách truyền thống</CardDescription>
+                <CardDescription>
+                  Xem và in gia phả dạng sách truyền thống
+                </CardDescription>
               </div>
             </div>
           </CardHeader>

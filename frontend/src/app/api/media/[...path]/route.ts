@@ -8,22 +8,22 @@
  * @updated 2026-02-26
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import path from 'path';
-import os from 'os';
-import fs from 'fs';
+import { NextRequest, NextResponse } from "next/server";
+import path from "path";
+import os from "os";
+import fs from "fs";
 
-const MEDIA_ROOT = path.join(os.homedir(), 'AncestorTree', 'media');
+const MEDIA_ROOT = path.join(os.homedir(), "AncestorTree", "media");
 
 /**
  * CTO Obs 4: Web-mode guard — this route ONLY serves in desktop mode.
  * In web mode, media is served from Supabase Storage, not local filesystem.
  */
 function guardDesktopOnly(): NextResponse | null {
-  if (process.env.NEXT_PUBLIC_DESKTOP_MODE !== 'true') {
+  if (process.env.NEXT_PUBLIC_DESKTOP_MODE !== "true") {
     return NextResponse.json(
-      { error: 'This endpoint is only available in desktop mode' },
-      { status: 404 }
+      { error: "This endpoint is only available in desktop mode" },
+      { status: 404 },
     );
   }
   return null;
@@ -43,7 +43,7 @@ function resolveSafePath(segments: string[]): string | null {
 /** GET /api/media/[...path] — serve a local media file */
 export async function GET(
   _request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
   const guard = guardDesktopOnly();
   if (guard) return guard;
@@ -51,29 +51,29 @@ export async function GET(
   const { path: segments } = await params;
   const filePath = resolveSafePath(segments);
   if (!filePath) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   if (!fs.existsSync(filePath)) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   const buffer = fs.readFileSync(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const mimeTypes: Record<string, string> = {
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.png': 'image/png',
-    '.gif': 'image/gif',
-    '.webp': 'image/webp',
-    '.svg': 'image/svg+xml',
-    '.pdf': 'application/pdf',
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+    ".pdf": "application/pdf",
   };
 
   return new NextResponse(buffer, {
     headers: {
-      'Content-Type': mimeTypes[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      "Content-Type": mimeTypes[ext] || "application/octet-stream",
+      "Cache-Control": "no-cache",
     },
   });
 }
@@ -81,7 +81,7 @@ export async function GET(
 /** POST /api/media/[...path] — upload a file (Phase 2: full implementation) */
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
   const guard = guardDesktopOnly();
   if (guard) return guard;
@@ -89,7 +89,7 @@ export async function POST(
   const { path: segments } = await params;
   const filePath = resolveSafePath(segments);
   if (!filePath) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const dir = path.dirname(filePath);
@@ -98,21 +98,21 @@ export async function POST(
   }
 
   const formData = await request.formData();
-  const file = formData.get('file') as File | null;
+  const file = formData.get("file") as File | null;
   if (!file) {
-    return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+    return NextResponse.json({ error: "No file provided" }, { status: 400 });
   }
 
   const arrayBuffer = await file.arrayBuffer();
   fs.writeFileSync(filePath, Buffer.from(arrayBuffer));
 
-  return NextResponse.json({ ok: true, path: segments.join('/') });
+  return NextResponse.json({ ok: true, path: segments.join("/") });
 }
 
 /** DELETE /api/media/[...path] — delete a file (Phase 2: full implementation) */
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
   const guard = guardDesktopOnly();
   if (guard) return guard;
@@ -120,7 +120,7 @@ export async function DELETE(
   const { path: segments } = await params;
   const filePath = resolveSafePath(segments);
   if (!filePath) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   if (fs.existsSync(filePath)) {

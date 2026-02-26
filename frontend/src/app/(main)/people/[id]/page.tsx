@@ -6,18 +6,18 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { use } from 'react';
-import { usePerson, useDeletePerson } from '@/hooks/use-people';
-import { useAuth } from '@/components/auth/auth-provider';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { AvatarUpload } from '@/components/people/avatar-upload';
-import { PhotoGallery } from '@/components/people/photo-gallery';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
+import { use } from "react";
+import { usePerson, useDeletePerson } from "@/hooks/use-people";
+import { useAuth } from "@/components/auth/auth-provider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { AvatarUpload } from "@/components/people/avatar-upload";
+import { PhotoGallery } from "@/components/people/photo-gallery";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+} from "@/components/ui/alert-dialog";
 import {
   Calendar,
   MapPin,
@@ -40,12 +40,12 @@ import {
   MessageCircle,
   Facebook,
   Briefcase,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { getZodiacYear } from '@/types';
-import { FamilyRelationsCard } from '@/components/people/family-relations-card';
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { getZodiacYear } from "@/types";
+import { FamilyRelationsCard } from "@/components/people/family-relations-card";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -57,15 +57,15 @@ export default function PersonDetailPage({ params }: PageProps) {
   const { data: person, isLoading, error } = usePerson(id);
   const deleteMutation = useDeletePerson();
   const { isAdmin, profile } = useAuth();
-  const canEdit = isAdmin || profile?.role === 'editor';
+  const canEdit = isAdmin || profile?.role === "editor";
 
   const handleDelete = async () => {
     try {
       await deleteMutation.mutateAsync(id);
-      toast.success('Đã xóa thành công');
-      router.push('/people');
+      toast.success("Đã xóa thành công");
+      router.push("/people");
     } catch {
-      toast.error('Lỗi khi xóa');
+      toast.error("Lỗi khi xóa");
     }
   };
 
@@ -94,7 +94,7 @@ export default function PersonDetailPage({ params }: PageProps) {
         <Card className="border-destructive">
           <CardContent className="py-12 text-center">
             <p className="text-destructive mb-4">
-              {error ? `Lỗi: ${error.message}` : 'Không tìm thấy thông tin'}
+              {error ? `Lỗi: ${error.message}` : "Không tìm thấy thông tin"}
             </p>
             <Button asChild variant="outline">
               <Link href="/people">
@@ -129,20 +129,38 @@ export default function PersonDetailPage({ params }: PageProps) {
                 <h1 className="text-2xl font-bold">{person.display_name}</h1>
                 <div className="flex gap-2">
                   <Badge variant="outline">Đời {person.generation}</Badge>
-                  {person.chi && <Badge variant="outline">Chi {person.chi}</Badge>}
-                  <Badge className={person.is_living ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}>
-                    {person.is_living ? 'Còn sống' : 'Đã mất'}
+                  {person.chi && (
+                    <Badge variant="outline">Chi {person.chi}</Badge>
+                  )}
+                  <Badge
+                    className={
+                      person.is_living
+                        ? "bg-green-100 text-green-800"
+                        : "bg-gray-100 text-gray-600"
+                    }
+                  >
+                    {person.is_living ? "Còn sống" : "Đã mất"}
                   </Badge>
                   {person.is_patrilineal && (
-                    <Badge className="bg-amber-100 text-amber-800">Chính tộc</Badge>
+                    <Badge className="bg-amber-100 text-amber-800">
+                      Chính tộc
+                    </Badge>
                   )}
                 </div>
               </div>
 
               {(person.pen_name || person.taboo_name) && (
                 <div className="flex gap-4 mt-1 text-sm text-muted-foreground">
-                  {person.taboo_name && <span>Tên húy: <strong>{person.taboo_name}</strong></span>}
-                  {person.pen_name && <span>Tên tự: <strong>{person.pen_name}</strong></span>}
+                  {person.taboo_name && (
+                    <span>
+                      Tên húy: <strong>{person.taboo_name}</strong>
+                    </span>
+                  )}
+                  {person.pen_name && (
+                    <span>
+                      Tên tự: <strong>{person.pen_name}</strong>
+                    </span>
+                  )}
                 </div>
               )}
 
@@ -172,7 +190,8 @@ export default function PersonDetailPage({ params }: PageProps) {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Xác nhận xóa?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Bạn có chắc muốn xóa {person.display_name}? Hành động này không thể hoàn tác.
+                          Bạn có chắc muốn xóa {person.display_name}? Hành động
+                          này không thể hoàn tác.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -181,7 +200,7 @@ export default function PersonDetailPage({ params }: PageProps) {
                           onClick={handleDelete}
                           disabled={deleteMutation.isPending}
                         >
-                          {deleteMutation.isPending ? 'Đang xóa...' : 'Xóa'}
+                          {deleteMutation.isPending ? "Đang xóa..." : "Xóa"}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -201,12 +220,15 @@ export default function PersonDetailPage({ params }: PageProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <h4 className="text-sm font-medium text-muted-foreground mb-1">Ngày sinh</h4>
+              <h4 className="text-sm font-medium text-muted-foreground mb-1">
+                Ngày sinh
+              </h4>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span>
-                  {person.birth_date || person.birth_year || 'Chưa rõ'}
-                  {person.birth_year && ` (${getZodiacYear(person.birth_year)})`}
+                  {person.birth_date || person.birth_year || "Chưa rõ"}
+                  {person.birth_year &&
+                    ` (${getZodiacYear(person.birth_year)})`}
                 </span>
               </div>
               {person.birth_place && (
@@ -221,12 +243,15 @@ export default function PersonDetailPage({ params }: PageProps) {
               <>
                 <Separator />
                 <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-1">Ngày mất</h4>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-1">
+                    Ngày mất
+                  </h4>
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
                     <span>
-                      {person.death_date || person.death_year || 'Chưa rõ'}
-                      {person.death_lunar && ` (Âm lịch: ${person.death_lunar})`}
+                      {person.death_date || person.death_year || "Chưa rõ"}
+                      {person.death_lunar &&
+                        ` (Âm lịch: ${person.death_lunar})`}
                     </span>
                   </div>
                   {person.death_place && (
@@ -243,7 +268,9 @@ export default function PersonDetailPage({ params }: PageProps) {
               <>
                 <Separator />
                 <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-1">Quê quán</h4>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-1">
+                    Quê quán
+                  </h4>
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                     <span>{person.hometown}</span>
@@ -263,7 +290,10 @@ export default function PersonDetailPage({ params }: PageProps) {
             {person.phone && (
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-muted-foreground" />
-                <a href={`tel:${person.phone}`} className="text-primary hover:underline">
+                <a
+                  href={`tel:${person.phone}`}
+                  className="text-primary hover:underline"
+                >
                   {person.phone}
                 </a>
               </div>
@@ -271,7 +301,10 @@ export default function PersonDetailPage({ params }: PageProps) {
             {person.email && (
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <a href={`mailto:${person.email}`} className="text-primary hover:underline">
+                <a
+                  href={`mailto:${person.email}`}
+                  className="text-primary hover:underline"
+                >
                   {person.email}
                 </a>
               </div>
@@ -285,7 +318,12 @@ export default function PersonDetailPage({ params }: PageProps) {
             {person.facebook && (
               <div className="flex items-center gap-2">
                 <Facebook className="h-4 w-4 text-muted-foreground" />
-                <a href={person.facebook} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                <a
+                  href={person.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
                   Facebook
                 </a>
               </div>
@@ -296,9 +334,15 @@ export default function PersonDetailPage({ params }: PageProps) {
                 <span>{person.address}</span>
               </div>
             )}
-            {!person.phone && !person.email && !person.zalo && !person.facebook && !person.address && (
-              <p className="text-muted-foreground">Chưa có thông tin liên hệ</p>
-            )}
+            {!person.phone &&
+              !person.email &&
+              !person.zalo &&
+              !person.facebook &&
+              !person.address && (
+                <p className="text-muted-foreground">
+                  Chưa có thông tin liên hệ
+                </p>
+              )}
           </CardContent>
         </Card>
       </div>
@@ -322,7 +366,9 @@ export default function PersonDetailPage({ params }: PageProps) {
             <CardTitle className="text-base">Ghi chú</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap text-muted-foreground">{person.notes}</p>
+            <p className="whitespace-pre-wrap text-muted-foreground">
+              {person.notes}
+            </p>
           </CardContent>
         </Card>
       )}

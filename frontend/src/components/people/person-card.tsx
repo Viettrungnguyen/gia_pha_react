@@ -6,14 +6,14 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { type Person, getZodiacYear } from '@/types';
-import { User, MapPin, Calendar } from 'lucide-react';
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { type Person, getZodiacYear } from "@/types";
+import { User, MapPin, Calendar } from "lucide-react";
 
 interface PersonCardProps {
   person: Person;
@@ -22,14 +22,19 @@ interface PersonCardProps {
 
 export function PersonCard({ person, showDetails = true }: PersonCardProps) {
   const initials = person.display_name
-    .split(' ')
+    .split(" ")
     .map((n) => n[0])
     .slice(-2)
-    .join('')
+    .join("")
     .toUpperCase();
 
-  const genderColor = person.gender === 1 ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800';
-  const statusColor = person.is_living ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600';
+  const genderColor =
+    person.gender === 1
+      ? "bg-blue-100 text-blue-800"
+      : "bg-pink-100 text-pink-800";
+  const statusColor = person.is_living
+    ? "bg-green-100 text-green-800"
+    : "bg-gray-100 text-gray-600";
 
   return (
     <Link href={`/people/${person.id}`}>
@@ -42,12 +47,12 @@ export function PersonCard({ person, showDetails = true }: PersonCardProps) {
                 {initials || <User className="h-6 w-6" />}
               </AvatarFallback>
             </Avatar>
-            
+
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-base truncate">
                 {person.display_name}
               </h3>
-              
+
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 <Badge variant="outline" className="text-xs">
                   Đời {person.generation}
@@ -58,7 +63,7 @@ export function PersonCard({ person, showDetails = true }: PersonCardProps) {
                   </Badge>
                 )}
                 <Badge className={`text-xs ${statusColor}`}>
-                  {person.is_living ? 'Còn sống' : 'Đã mất'}
+                  {person.is_living ? "Còn sống" : "Đã mất"}
                 </Badge>
               </div>
 

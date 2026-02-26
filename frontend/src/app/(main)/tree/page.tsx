@@ -6,24 +6,33 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import dynamic from 'next/dynamic';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useTreeData } from '@/hooks/use-families';
-import { generateGedcom, downloadGedcom } from '@/lib/gedcom-export';
-import { GitBranchPlus, Download, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTreeData } from "@/hooks/use-families";
+import { generateGedcom, downloadGedcom } from "@/lib/gedcom-export";
+import { GitBranchPlus, Download, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 const FamilyTree = dynamic(
-  () => import('@/components/tree/family-tree').then(m => ({ default: m.FamilyTree })),
+  () =>
+    import("@/components/tree/family-tree").then((m) => ({
+      default: m.FamilyTree,
+    })),
   {
     ssr: false,
     loading: () => <Skeleton className="h-[60vh] w-full rounded-lg" />,
-  }
+  },
 );
 
 export default function TreePage() {
@@ -32,16 +41,16 @@ export default function TreePage() {
 
   const handleExport = () => {
     if (!treeData) {
-      toast.error('Chưa có dữ liệu để xuất');
+      toast.error("Chưa có dữ liệu để xuất");
       return;
     }
     setIsExporting(true);
     try {
       const content = generateGedcom(treeData);
       downloadGedcom(content);
-      toast.success('Xuất file GEDCOM thành công');
+      toast.success("Xuất file GEDCOM thành công");
     } catch {
-      toast.error('Lỗi khi xuất file');
+      toast.error("Lỗi khi xuất file");
     } finally {
       setIsExporting(false);
     }
@@ -79,12 +88,12 @@ export default function TreePage() {
           <CardTitle className="text-base">Hướng dẫn</CardTitle>
           <CardDescription className="space-y-1">
             <span className="block sm:inline">
-              • <span className="text-blue-500">Viền xanh</span> = Nam
-              • <span className="text-pink-500">Viền hồng</span> = Nữ
+              • <span className="text-blue-500">Viền xanh</span> = Nam •{" "}
+              <span className="text-pink-500">Viền hồng</span> = Nữ
             </span>
             <span className="block sm:inline">
-              • <span className="text-pink-400">Đường hồng</span> = Vợ chồng
-              • † = Đã mất
+              • <span className="text-pink-400">Đường hồng</span> = Vợ chồng • †
+              = Đã mất
             </span>
             <span className="block text-xs mt-1">
               💡 Trên mobile: kéo để di chuyển, dùng nút +/- để zoom

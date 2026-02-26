@@ -6,26 +6,34 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useAuth } from '@/components/auth/auth-provider';
-import { usePeople } from '@/hooks/use-people';
-import { useContributions, useCreateContribution } from '@/hooks/use-contributions';
-import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/components/auth/auth-provider";
+import { usePeople } from "@/hooks/use-people";
+import {
+  useContributions,
+  useCreateContribution,
+} from "@/hooks/use-contributions";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -34,8 +42,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ClipboardList,
   Plus,
@@ -43,37 +51,44 @@ import {
   CheckCircle2,
   XCircle,
   Send,
-} from 'lucide-react';
-import type { ChangeType, ContributionStatus } from '@/types';
-import { toast } from 'sonner';
+} from "lucide-react";
+import type { ChangeType, ContributionStatus } from "@/types";
+import { toast } from "sonner";
 
-const STATUS_CONFIG: Record<ContributionStatus, { label: string; icon: typeof Clock; variant: 'default' | 'secondary' | 'destructive' }> = {
-  pending: { label: 'Chờ duyệt', icon: Clock, variant: 'default' },
-  approved: { label: 'Đã duyệt', icon: CheckCircle2, variant: 'secondary' },
-  rejected: { label: 'Từ chối', icon: XCircle, variant: 'destructive' },
+const STATUS_CONFIG: Record<
+  ContributionStatus,
+  {
+    label: string;
+    icon: typeof Clock;
+    variant: "default" | "secondary" | "destructive";
+  }
+> = {
+  pending: { label: "Chờ duyệt", icon: Clock, variant: "default" },
+  approved: { label: "Đã duyệt", icon: CheckCircle2, variant: "secondary" },
+  rejected: { label: "Từ chối", icon: XCircle, variant: "destructive" },
 };
 
 const CHANGE_TYPE_LABELS: Record<ChangeType, string> = {
-  create: 'Thêm mới',
-  update: 'Cập nhật',
-  delete: 'Xóa',
+  create: "Thêm mới",
+  update: "Cập nhật",
+  delete: "Xóa",
 };
 
 const FIELD_OPTIONS = [
-  { value: 'display_name', label: 'Họ tên' },
-  { value: 'phone', label: 'Số điện thoại' },
-  { value: 'email', label: 'Email' },
-  { value: 'address', label: 'Địa chỉ' },
-  { value: 'birth_year', label: 'Năm sinh' },
-  { value: 'death_year', label: 'Năm mất' },
-  { value: 'death_lunar', label: 'Ngày giỗ (ÂL)' },
-  { value: 'occupation', label: 'Nghề nghiệp' },
-  { value: 'biography', label: 'Tiểu sử' },
-  { value: 'notes', label: 'Ghi chú' },
+  { value: "display_name", label: "Họ tên" },
+  { value: "phone", label: "Số điện thoại" },
+  { value: "email", label: "Email" },
+  { value: "address", label: "Địa chỉ" },
+  { value: "birth_year", label: "Năm sinh" },
+  { value: "death_year", label: "Năm mất" },
+  { value: "death_lunar", label: "Ngày giỗ (ÂL)" },
+  { value: "occupation", label: "Nghề nghiệp" },
+  { value: "biography", label: "Tiểu sử" },
+  { value: "notes", label: "Ghi chú" },
 ] as const;
 
 function getFieldLabel(key: string): string {
-  return FIELD_OPTIONS.find(f => f.value === key)?.label || key;
+  return FIELD_OPTIONS.find((f) => f.value === key)?.label || key;
 }
 
 function NewContributionDialog({ onClose }: { onClose: () => void }) {
@@ -81,24 +96,24 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
   const { data: people } = usePeople();
   const createContribution = useCreateContribution();
 
-  const [changeType, setChangeType] = useState<ChangeType>('update');
-  const [targetPerson, setTargetPerson] = useState('');
-  const [reason, setReason] = useState('');
+  const [changeType, setChangeType] = useState<ChangeType>("update");
+  const [targetPerson, setTargetPerson] = useState("");
+  const [reason, setReason] = useState("");
 
   // Dynamic fields for changes
-  const [fieldName, setFieldName] = useState('');
-  const [fieldValue, setFieldValue] = useState('');
+  const [fieldName, setFieldName] = useState("");
+  const [fieldValue, setFieldValue] = useState("");
   const [changes, setChanges] = useState<Record<string, string>>({});
 
   const addChange = () => {
     if (!fieldName.trim() || !fieldValue.trim()) return;
-    setChanges(prev => ({ ...prev, [fieldName.trim()]: fieldValue.trim() }));
-    setFieldName('');
-    setFieldValue('');
+    setChanges((prev) => ({ ...prev, [fieldName.trim()]: fieldValue.trim() }));
+    setFieldName("");
+    setFieldValue("");
   };
 
   const removeChange = (key: string) => {
-    setChanges(prev => {
+    setChanges((prev) => {
       const next = { ...prev };
       delete next[key];
       return next;
@@ -108,15 +123,15 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) {
-      toast.error('Vui lòng đăng nhập');
+      toast.error("Vui lòng đăng nhập");
       return;
     }
     if (!targetPerson) {
-      toast.error('Vui lòng chọn thành viên');
+      toast.error("Vui lòng chọn thành viên");
       return;
     }
     if (Object.keys(changes).length === 0) {
-      toast.error('Vui lòng thêm ít nhất một thay đổi');
+      toast.error("Vui lòng thêm ít nhất một thay đổi");
       return;
     }
 
@@ -128,10 +143,10 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
         changes,
         reason: reason || undefined,
       });
-      toast.success('Đã gửi đề xuất chỉnh sửa');
+      toast.success("Đã gửi đề xuất chỉnh sửa");
       onClose();
     } catch {
-      toast.error('Lỗi khi gửi đề xuất');
+      toast.error("Lỗi khi gửi đề xuất");
     }
   };
 
@@ -139,7 +154,10 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label>Loại thay đổi</Label>
-        <Select value={changeType} onValueChange={v => setChangeType(v as ChangeType)}>
+        <Select
+          value={changeType}
+          onValueChange={(v) => setChangeType(v as ChangeType)}
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
@@ -158,7 +176,7 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
             <SelectValue placeholder="Chọn thành viên..." />
           </SelectTrigger>
           <SelectContent>
-            {people?.map(p => (
+            {people?.map((p) => (
               <SelectItem key={p.id} value={p.id}>
                 {p.display_name} (Đời {p.generation})
               </SelectItem>
@@ -173,9 +191,12 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
         {Object.entries(changes).length > 0 && (
           <div className="space-y-2 mb-3">
             {Object.entries(changes).map(([key, val]) => (
-              <div key={key} className="flex items-center gap-2 bg-muted rounded-md p-2 text-sm">
+              <div
+                key={key}
+                className="flex items-center gap-2 bg-muted rounded-md p-2 text-sm"
+              >
                 <span className="font-medium">
-                  {FIELD_OPTIONS.find(f => f.value === key)?.label || key}:
+                  {FIELD_OPTIONS.find((f) => f.value === key)?.label || key}:
                 </span>
                 <span className="flex-1 truncate">{val}</span>
                 <Button
@@ -198,18 +219,25 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
               <SelectValue placeholder="Trường..." />
             </SelectTrigger>
             <SelectContent>
-              {FIELD_OPTIONS.filter(f => !changes[f.value]).map(f => (
-                <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+              {FIELD_OPTIONS.filter((f) => !changes[f.value]).map((f) => (
+                <SelectItem key={f.value} value={f.value}>
+                  {f.label}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Input
             value={fieldValue}
-            onChange={e => setFieldValue(e.target.value)}
+            onChange={(e) => setFieldValue(e.target.value)}
             placeholder="Giá trị mới..."
             className="flex-1"
           />
-          <Button type="button" variant="outline" size="icon" onClick={addChange}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={addChange}
+          >
             <Plus className="h-4 w-4" />
           </Button>
         </div>
@@ -219,17 +247,23 @@ function NewContributionDialog({ onClose }: { onClose: () => void }) {
         <Label>Lý do thay đổi</Label>
         <Textarea
           value={reason}
-          onChange={e => setReason(e.target.value)}
+          onChange={(e) => setReason(e.target.value)}
           placeholder="Giải thích tại sao cần thay đổi..."
           rows={3}
         />
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>Hủy</Button>
-        <Button type="submit" disabled={createContribution.isPending} className="gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Hủy
+        </Button>
+        <Button
+          type="submit"
+          disabled={createContribution.isPending}
+          className="gap-2"
+        >
           <Send className="h-4 w-4" />
-          {createContribution.isPending ? 'Đang gửi...' : 'Gửi đề xuất'}
+          {createContribution.isPending ? "Đang gửi..." : "Gửi đề xuất"}
         </Button>
       </DialogFooter>
     </form>
@@ -243,8 +277,8 @@ export default function ContributionsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   // Only show user's own contributions (unless admin)
-  const myContributions = contributions?.filter(c =>
-    profile?.role === 'admin' || c.author_id === profile?.id
+  const myContributions = contributions?.filter(
+    (c) => profile?.role === "admin" || c.author_id === profile?.id,
   );
 
   if (!user) {
@@ -252,7 +286,9 @@ export default function ContributionsPage() {
       <div className="container mx-auto px-4 py-8">
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground mb-4">Vui lòng đăng nhập để gửi đề xuất chỉnh sửa</p>
+            <p className="text-muted-foreground mb-4">
+              Vui lòng đăng nhập để gửi đề xuất chỉnh sửa
+            </p>
             <Button asChild>
               <Link href="/login">Đăng nhập</Link>
             </Button>
@@ -287,7 +323,8 @@ export default function ContributionsPage() {
             <DialogHeader>
               <DialogTitle>Đề xuất chỉnh sửa</DialogTitle>
               <DialogDescription>
-                Gửi yêu cầu cập nhật thông tin. Quản trị viên sẽ xem xét và phê duyệt.
+                Gửi yêu cầu cập nhật thông tin. Quản trị viên sẽ xem xét và phê
+                duyệt.
               </DialogDescription>
             </DialogHeader>
             <NewContributionDialog onClose={() => setDialogOpen(false)} />
@@ -298,7 +335,9 @@ export default function ContributionsPage() {
       <Card>
         <CardHeader className="pb-3">
           <CardDescription>
-            {isLoading ? 'Đang tải...' : `${myContributions?.length || 0} đề xuất`}
+            {isLoading
+              ? "Đang tải..."
+              : `${myContributions?.length || 0} đề xuất`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -314,28 +353,40 @@ export default function ContributionsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {myContributions.map(c => {
+              {myContributions.map((c) => {
                 const statusInfo = STATUS_CONFIG[c.status];
                 const StatusIcon = statusInfo.icon;
-                const person = people?.find(p => p.id === c.target_person);
+                const person = people?.find((p) => p.id === c.target_person);
                 return (
-                  <div key={c.id} className="flex items-start gap-3 rounded-lg border p-4">
-                    <StatusIcon className={`h-5 w-5 mt-0.5 ${
-                      c.status === 'approved' ? 'text-green-600' :
-                      c.status === 'rejected' ? 'text-destructive' :
-                      'text-amber-600'
-                    }`} />
+                  <div
+                    key={c.id}
+                    className="flex items-start gap-3 rounded-lg border p-4"
+                  >
+                    <StatusIcon
+                      className={`h-5 w-5 mt-0.5 ${
+                        c.status === "approved"
+                          ? "text-green-600"
+                          : c.status === "rejected"
+                            ? "text-destructive"
+                            : "text-amber-600"
+                      }`}
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-medium">
                           {CHANGE_TYPE_LABELS[c.change_type]}
                         </span>
                         {person && (
-                          <Link href={`/people/${person.id}`} className="text-sm hover:underline text-muted-foreground">
+                          <Link
+                            href={`/people/${person.id}`}
+                            className="text-sm hover:underline text-muted-foreground"
+                          >
                             {person.display_name}
                           </Link>
                         )}
-                        <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                        <Badge variant={statusInfo.variant}>
+                          {statusInfo.label}
+                        </Badge>
                       </div>
                       {c.reason && (
                         <p className="text-sm text-muted-foreground mb-2">
@@ -344,7 +395,11 @@ export default function ContributionsPage() {
                       )}
                       <div className="flex flex-wrap gap-2">
                         {Object.entries(c.changes).map(([key, val]) => (
-                          <Badge key={key} variant="outline" className="text-xs">
+                          <Badge
+                            key={key}
+                            variant="outline"
+                            className="text-xs"
+                          >
                             {getFieldLabel(key)}: {String(val)}
                           </Badge>
                         ))}
@@ -355,7 +410,7 @@ export default function ContributionsPage() {
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground mt-2">
-                        {new Date(c.created_at).toLocaleDateString('vi-VN')}
+                        {new Date(c.created_at).toLocaleDateString("vi-VN")}
                       </p>
                     </div>
                   </div>

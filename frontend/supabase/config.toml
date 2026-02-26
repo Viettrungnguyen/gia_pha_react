@@ -1,8 +1,10 @@
 # Supabase CLI Configuration for AncestorTree Local Development
 # Docs: https://supabase.com/docs/guides/cli/config
 
-[project]
-id = "ancestor-tree-local"
+# The `[project]` section caused "invalid keys: project" with
+# newer Supabase CLI versions. Commenting out to allow `supabase start`.
+# [project]
+# id = "ancestor-tree-local"
 
 [api]
 enabled = true

@@ -6,21 +6,27 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { supabase } from '@/lib/supabase';
-import { toast } from 'sonner';
-import { ArrowLeft, Mail } from 'lucide-react';
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { ArrowLeft, Mail } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,9 +39,10 @@ export default function ForgotPasswordPage() {
       });
       if (error) throw error;
       setSent(true);
-      toast.success('Email đặt lại mật khẩu đã được gửi!');
+      toast.success("Email đặt lại mật khẩu đã được gửi!");
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Gửi email thất bại';
+      const message =
+        error instanceof Error ? error.message : "Gửi email thất bại";
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -86,12 +93,15 @@ export default function ForgotPasswordPage() {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Đang gửi...' : 'Gửi link đặt lại mật khẩu'}
+                  {isLoading ? "Đang gửi..." : "Gửi link đặt lại mật khẩu"}
                 </Button>
               </form>
 
               <div className="mt-4 text-center text-sm">
-                <Link href="/login" className="text-emerald-600 hover:underline inline-flex items-center">
+                <Link
+                  href="/login"
+                  className="text-emerald-600 hover:underline inline-flex items-center"
+                >
                   <ArrowLeft className="h-3 w-3 mr-1" />
                   Quay lại đăng nhập
                 </Link>

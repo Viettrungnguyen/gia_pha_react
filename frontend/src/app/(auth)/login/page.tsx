@@ -1,32 +1,39 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useAuth } from '@/components/auth/auth-provider';
-import { toast } from 'sonner';
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/components/auth/auth-provider";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
   const { signIn } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
       await signIn(email, password);
-      toast.success('Đăng nhập thành công!');
-      router.push('/');
+      toast.success("Đăng nhập thành công!");
+      router.push("/");
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Đăng nhập thất bại';
+      const message =
+        error instanceof Error ? error.message : "Đăng nhập thất bại";
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -70,12 +77,15 @@ export default function LoginPage() {
               />
             </div>
             <div className="flex justify-end">
-              <Link href="/forgot-password" className="text-sm text-emerald-600 hover:underline">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-emerald-600 hover:underline"
+              >
                 Quên mật khẩu?
               </Link>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+              {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
             </Button>
           </form>
 

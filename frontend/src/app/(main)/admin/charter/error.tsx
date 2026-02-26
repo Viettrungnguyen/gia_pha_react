@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { RouteError } from '@/components/shared/route-error';
+import { RouteError } from "@/components/shared/route-error";
 
 export default function AdminCharterError({
   error,
@@ -17,5 +17,11 @@ export default function AdminCharterError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <RouteError error={error} reset={reset} title="Lỗi tải trang quản lý hương ước" />;
+  return (
+    <RouteError
+      error={error}
+      reset={reset}
+      title="Lỗi tải trang quản lý hương ước"
+    />
+  );
 }

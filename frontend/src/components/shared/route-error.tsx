@@ -6,11 +6,11 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { AlertCircle } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { AlertCircle } from "lucide-react";
 
 interface RouteErrorProps {
   error: Error & { digest?: string };
@@ -19,7 +19,12 @@ interface RouteErrorProps {
   defaultMessage?: string;
 }
 
-export function RouteError({ error, reset, title, defaultMessage }: RouteErrorProps) {
+export function RouteError({
+  error,
+  reset,
+  title,
+  defaultMessage,
+}: RouteErrorProps) {
   return (
     <div className="container mx-auto px-4 py-8">
       <Card>
@@ -27,7 +32,9 @@ export function RouteError({ error, reset, title, defaultMessage }: RouteErrorPr
           <AlertCircle className="h-10 w-10 text-destructive mx-auto mb-4" />
           <h2 className="text-lg font-semibold mb-2">{title}</h2>
           <p className="text-muted-foreground mb-4">
-            {error.message || defaultMessage || 'Đã xảy ra lỗi. Vui lòng thử lại.'}
+            {error.message ||
+              defaultMessage ||
+              "Đã xảy ra lỗi. Vui lòng thử lại."}
           </p>
           <Button onClick={reset}>Thử lại</Button>
         </CardContent>

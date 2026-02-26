@@ -7,29 +7,32 @@
  * @updated 2026-02-26
  */
 
-export const DESKTOP_USER_ID = '00000000-0000-0000-0000-000000000001';
+export const DESKTOP_USER_ID = "00000000-0000-0000-0000-000000000001";
 
 const DESKTOP_USER = {
   id: DESKTOP_USER_ID,
-  email: 'admin@desktop.local',
+  email: "admin@desktop.local",
   app_metadata: {},
-  user_metadata: { full_name: 'Admin' },
-  aud: 'authenticated',
-  role: 'authenticated',
+  user_metadata: { full_name: "Admin" },
+  aud: "authenticated",
+  role: "authenticated",
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
 
 const DESKTOP_SESSION = {
-  access_token: 'desktop-mock-token',
-  refresh_token: 'desktop-mock-refresh',
+  access_token: "desktop-mock-token",
+  refresh_token: "desktop-mock-refresh",
   expires_in: 99999999,
   expires_at: Math.floor(Date.now() / 1000) + 99999999,
-  token_type: 'bearer' as const,
+  token_type: "bearer" as const,
   user: DESKTOP_USER,
 };
 
-type AuthCallback = (event: string, session: typeof DESKTOP_SESSION | null) => void;
+type AuthCallback = (
+  event: string,
+  session: typeof DESKTOP_SESSION | null,
+) => void;
 
 /** Subscriptions returned by onAuthStateChange */
 class DesktopSubscription {
@@ -61,7 +64,11 @@ export function createDesktopAuth() {
       });
     },
 
-    signUp(_credentials: { email: string; password: string; options?: { data?: Record<string, string> } }) {
+    signUp(_credentials: {
+      email: string;
+      password: string;
+      options?: { data?: Record<string, string> };
+    }) {
       return Promise.resolve({
         data: { user: DESKTOP_USER, session: DESKTOP_SESSION },
         error: null,
@@ -85,7 +92,7 @@ export function createDesktopAuth() {
 
     onAuthStateChange(callback: AuthCallback) {
       // Fire callback async to match Supabase behavior
-      setTimeout(() => callback('SIGNED_IN', DESKTOP_SESSION), 0);
+      setTimeout(() => callback("SIGNED_IN", DESKTOP_SESSION), 0);
       return {
         data: { subscription: new DesktopSubscription() },
       };

@@ -6,11 +6,11 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useStats } from '@/hooks/use-people';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useStats } from "@/hooks/use-people";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function StatsCard() {
   const { data: stats, isLoading } = useStats();

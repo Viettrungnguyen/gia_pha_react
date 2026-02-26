@@ -6,12 +6,22 @@
  * @updated 2026-02-25
  */
 
-import type { TreeData } from './supabase-data';
-import type { Person, Family } from '@/types';
+import type { TreeData } from "./supabase-data";
+import type { Person, Family } from "@/types";
 
 const GEDCOM_MONTHS = [
-  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-  'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
 ];
 
 function personXref(id: string): string {
@@ -32,14 +42,14 @@ function formatGedcomDate(dateStr?: string, year?: number): string {
   if (year) {
     return String(year);
   }
-  return '';
+  return "";
 }
 
 function gedcomLine(level: number, tag: string, value?: string): string {
   if (!value) return `${level} ${tag}`;
 
   // Split on newlines first using CONT, then apply CONC for oversized lines
-  const textLines = value.split('\n');
+  const textLines = value.split("\n");
   const output: string[] = [];
 
   for (let i = 0; i < textLines.length; i++) {
@@ -76,7 +86,7 @@ function gedcomLine(level: number, tag: string, value?: string): string {
     }
   }
 
-  return output.join('\n');
+  return output.join("\n");
 }
 
 function buildPersonRecord(
@@ -90,55 +100,61 @@ function buildPersonRecord(
   lines.push(`0 ${xref} INDI`);
 
   // Name
-  const surname = person.surname || '';
-  const given = [person.first_name, person.middle_name].filter(Boolean).join(' ') || person.display_name;
-  lines.push(gedcomLine(1, 'NAME', `${given} /${surname}/`));
-  if (given) lines.push(gedcomLine(2, 'GIVN', given));
-  if (surname) lines.push(gedcomLine(2, 'SURN', surname));
+  const surname = person.surname || "";
+  const given =
+    [person.first_name, person.middle_name].filter(Boolean).join(" ") ||
+    person.display_name;
+  lines.push(gedcomLine(1, "NAME", `${given} /${surname}/`));
+  if (given) lines.push(gedcomLine(2, "GIVN", given));
+  if (surname) lines.push(gedcomLine(2, "SURN", surname));
 
   // Sex
-  lines.push(gedcomLine(1, 'SEX', person.gender === 1 ? 'M' : 'F'));
+  lines.push(gedcomLine(1, "SEX", person.gender === 1 ? "M" : "F"));
 
   // Birth
   const birthDate = formatGedcomDate(person.birth_date, person.birth_year);
   if (birthDate || person.birth_place) {
-    lines.push('1 BIRT');
-    if (birthDate) lines.push(gedcomLine(2, 'DATE', birthDate));
-    if (person.birth_place) lines.push(gedcomLine(2, 'PLAC', person.birth_place));
+    lines.push("1 BIRT");
+    if (birthDate) lines.push(gedcomLine(2, "DATE", birthDate));
+    if (person.birth_place)
+      lines.push(gedcomLine(2, "PLAC", person.birth_place));
   }
 
   // Death
   if (!person.is_living) {
     const deathDate = formatGedcomDate(person.death_date, person.death_year);
-    lines.push('1 DEAT');
-    if (deathDate) lines.push(gedcomLine(2, 'DATE', deathDate));
-    if (person.death_place) lines.push(gedcomLine(2, 'PLAC', person.death_place));
+    lines.push("1 DEAT");
+    if (deathDate) lines.push(gedcomLine(2, "DATE", deathDate));
+    if (person.death_place)
+      lines.push(gedcomLine(2, "PLAC", person.death_place));
   }
 
   // Occupation
   if (person.occupation) {
-    lines.push(gedcomLine(1, 'OCCU', person.occupation));
+    lines.push(gedcomLine(1, "OCCU", person.occupation));
   }
 
   // Notes (biography + notes)
-  const noteText = [person.biography, person.notes].filter(Boolean).join('\n\n');
+  const noteText = [person.biography, person.notes]
+    .filter(Boolean)
+    .join("\n\n");
   if (noteText) {
-    lines.push(gedcomLine(1, 'NOTE', noteText));
+    lines.push(gedcomLine(1, "NOTE", noteText));
   }
 
   // Family links: as spouse/parent (FAMS)
   const spouseFamilies = familyMap.get(person.id) || [];
   for (const fid of spouseFamilies) {
-    lines.push(gedcomLine(1, 'FAMS', familyXref(fid)));
+    lines.push(gedcomLine(1, "FAMS", familyXref(fid)));
   }
 
   // Family links: as child (FAMC)
   const childFamilies = childFamilyMap.get(person.id) || [];
   for (const fid of childFamilies) {
-    lines.push(gedcomLine(1, 'FAMC', familyXref(fid)));
+    lines.push(gedcomLine(1, "FAMC", familyXref(fid)));
   }
 
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 function buildFamilyRecord(
@@ -152,40 +168,41 @@ function buildFamilyRecord(
   lines.push(`0 ${xref} FAM`);
 
   if (family.father_id && peopleSet.has(family.father_id)) {
-    lines.push(gedcomLine(1, 'HUSB', personXref(family.father_id)));
+    lines.push(gedcomLine(1, "HUSB", personXref(family.father_id)));
   }
   if (family.mother_id && peopleSet.has(family.mother_id)) {
-    lines.push(gedcomLine(1, 'WIFE', personXref(family.mother_id)));
+    lines.push(gedcomLine(1, "WIFE", personXref(family.mother_id)));
   }
 
   // Marriage
   const marriageDate = formatGedcomDate(family.marriage_date);
   if (marriageDate || family.marriage_place) {
-    lines.push('1 MARR');
-    if (marriageDate) lines.push(gedcomLine(2, 'DATE', marriageDate));
-    if (family.marriage_place) lines.push(gedcomLine(2, 'PLAC', family.marriage_place));
+    lines.push("1 MARR");
+    if (marriageDate) lines.push(gedcomLine(2, "DATE", marriageDate));
+    if (family.marriage_place)
+      lines.push(gedcomLine(2, "PLAC", family.marriage_place));
   }
 
   // Divorce
   if (family.divorce_date) {
-    lines.push('1 DIV');
-    lines.push(gedcomLine(2, 'DATE', formatGedcomDate(family.divorce_date)));
+    lines.push("1 DIV");
+    lines.push(gedcomLine(2, "DATE", formatGedcomDate(family.divorce_date)));
   }
 
   // Children
   for (const childId of childrenIds) {
     if (peopleSet.has(childId)) {
-      lines.push(gedcomLine(1, 'CHIL', personXref(childId)));
+      lines.push(gedcomLine(1, "CHIL", personXref(childId)));
     }
   }
 
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 export function generateGedcom(data: TreeData): string {
   // Filter out private people (privacy_level === 2)
-  const people = data.people.filter(p => p.privacy_level !== 2);
-  const peopleSet = new Set(people.map(p => p.id));
+  const people = data.people.filter((p) => p.privacy_level !== 2);
+  const peopleSet = new Set(people.map((p) => p.id));
 
   // Build family lookup maps
   const familyMap = new Map<string, string[]>(); // person -> families as parent
@@ -223,25 +240,24 @@ export function generateGedcom(data: TreeData): string {
   const sections: string[] = [];
 
   // Header
-  sections.push([
-    '0 HEAD',
-    '1 SOUR AncestorTree',
-    '2 VERS 1.2.0',
-    '2 NAME Gia Pha Dien Tu',
-    '1 DEST ANY',
-    `1 DATE ${dateStr}`,
-    '1 SUBM @SUB1@',
-    '1 GEDC',
-    '2 VERS 5.5.1',
-    '2 FORM LINEAGE-LINKED',
-    '1 CHAR UTF-8',
-  ].join('\n'));
+  sections.push(
+    [
+      "0 HEAD",
+      "1 SOUR AncestorTree",
+      "2 VERS 1.2.0",
+      "2 NAME Gia Pha Dien Tu",
+      "1 DEST ANY",
+      `1 DATE ${dateStr}`,
+      "1 SUBM @SUB1@",
+      "1 GEDC",
+      "2 VERS 5.5.1",
+      "2 FORM LINEAGE-LINKED",
+      "1 CHAR UTF-8",
+    ].join("\n"),
+  );
 
   // Submitter
-  sections.push([
-    '0 @SUB1@ SUBM',
-    '1 NAME Dang Dinh - Thach Lam',
-  ].join('\n'));
+  sections.push(["0 @SUB1@ SUBM", "1 NAME Dang Dinh - Thach Lam"].join("\n"));
 
   // Individual records
   for (const person of people) {
@@ -260,9 +276,9 @@ export function generateGedcom(data: TreeData): string {
   }
 
   // Trailer
-  sections.push('0 TRLR');
+  sections.push("0 TRLR");
 
-  return sections.join('\n') + '\n';
+  return sections.join("\n") + "\n";
 }
 
 export interface GedcomValidationResult {
@@ -273,16 +289,16 @@ export interface GedcomValidationResult {
 export function validateGedcom(content: string): GedcomValidationResult {
   const errors: string[] = [];
 
-  if (!content.startsWith('0 HEAD')) {
-    errors.push('Missing HEAD record');
+  if (!content.startsWith("0 HEAD")) {
+    errors.push("Missing HEAD record");
   }
-  if (!content.trimEnd().endsWith('0 TRLR')) {
-    errors.push('Missing TRLR record');
+  if (!content.trimEnd().endsWith("0 TRLR")) {
+    errors.push("Missing TRLR record");
   }
 
   const indiRefs = new Set<string>();
   const famRefs = new Set<string>();
-  const lines = content.split('\n');
+  const lines = content.split("\n");
 
   for (const line of lines) {
     const indiMatch = line.match(/^0 (@I[^@]+@) INDI/);
@@ -322,9 +338,9 @@ export function validateGedcom(content: string): GedcomValidationResult {
 export function downloadGedcom(content: string, filename?: string): void {
   const date = new Date().toISOString().slice(0, 10);
   const name = filename || `gia-pha-dang-dinh-${date}.ged`;
-  const blob = new Blob([content], { type: 'text/x-gedcom;charset=utf-8' });
+  const blob = new Blob([content], { type: "text/x-gedcom;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = name;
   document.body.appendChild(a);

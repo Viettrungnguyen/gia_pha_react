@@ -6,45 +6,70 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import { useAchievements } from '@/hooks/use-achievements';
-import { usePeople } from '@/hooks/use-people';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, GraduationCap, Briefcase, Heart, Star, Search } from 'lucide-react';
-import type { AchievementCategory, Achievement, Person } from '@/types';
+import { useState, useMemo } from "react";
+import { useAchievements } from "@/hooks/use-achievements";
+import { usePeople } from "@/hooks/use-people";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Trophy,
+  GraduationCap,
+  Briefcase,
+  Heart,
+  Star,
+  Search,
+} from "lucide-react";
+import type { AchievementCategory, Achievement, Person } from "@/types";
 
-const CATEGORIES: { value: AchievementCategory | 'all'; label: string; icon: typeof Trophy }[] = [
-  { value: 'all', label: 'Tất cả', icon: Trophy },
-  { value: 'hoc_tap', label: 'Học tập', icon: GraduationCap },
-  { value: 'su_nghiep', label: 'Sự nghiệp', icon: Briefcase },
-  { value: 'cong_hien', label: 'Cống hiến', icon: Heart },
+const CATEGORIES: {
+  value: AchievementCategory | "all";
+  label: string;
+  icon: typeof Trophy;
+}[] = [
+  { value: "all", label: "Tất cả", icon: Trophy },
+  { value: "hoc_tap", label: "Học tập", icon: GraduationCap },
+  { value: "su_nghiep", label: "Sự nghiệp", icon: Briefcase },
+  { value: "cong_hien", label: "Cống hiến", icon: Heart },
 ];
 
 function getCategoryIcon(cat: AchievementCategory) {
   switch (cat) {
-    case 'hoc_tap': return <GraduationCap className="h-4 w-4" />;
-    case 'su_nghiep': return <Briefcase className="h-4 w-4" />;
-    case 'cong_hien': return <Heart className="h-4 w-4" />;
-    default: return <Trophy className="h-4 w-4" />;
+    case "hoc_tap":
+      return <GraduationCap className="h-4 w-4" />;
+    case "su_nghiep":
+      return <Briefcase className="h-4 w-4" />;
+    case "cong_hien":
+      return <Heart className="h-4 w-4" />;
+    default:
+      return <Trophy className="h-4 w-4" />;
   }
 }
 
 function getCategoryLabel(cat: AchievementCategory) {
   switch (cat) {
-    case 'hoc_tap': return 'Học tập';
-    case 'su_nghiep': return 'Sự nghiệp';
-    case 'cong_hien': return 'Cống hiến';
-    default: return 'Khác';
+    case "hoc_tap":
+      return "Học tập";
+    case "su_nghiep":
+      return "Sự nghiệp";
+    case "cong_hien":
+      return "Cống hiến";
+    default:
+      return "Khác";
   }
 }
 
-function AchievementCard({ achievement, person }: { achievement: Achievement; person?: Person }) {
+function AchievementCard({
+  achievement,
+  person,
+}: {
+  achievement: Achievement;
+  person?: Person;
+}) {
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-4">
@@ -57,21 +82,27 @@ function AchievementCard({ achievement, person }: { achievement: Achievement; pe
             {person && (
               <p className="text-sm text-muted-foreground">
                 {person.display_name} · Đời {person.generation}
-                {person.chi ? ` · Chi ${person.chi}` : ''}
+                {person.chi ? ` · Chi ${person.chi}` : ""}
               </p>
             )}
             {achievement.description && (
-              <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{achievement.description}</p>
+              <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                {achievement.description}
+              </p>
             )}
             <div className="flex items-center gap-2 mt-2">
               <Badge variant="outline" className="text-xs">
                 {getCategoryLabel(achievement.category)}
               </Badge>
               {achievement.year && (
-                <Badge variant="secondary" className="text-xs">{achievement.year}</Badge>
+                <Badge variant="secondary" className="text-xs">
+                  {achievement.year}
+                </Badge>
               )}
               {achievement.awarded_by && (
-                <span className="text-xs text-muted-foreground">{achievement.awarded_by}</span>
+                <span className="text-xs text-muted-foreground">
+                  {achievement.awarded_by}
+                </span>
               )}
             </div>
           </div>
@@ -85,11 +116,13 @@ function AchievementCard({ achievement, person }: { achievement: Achievement; pe
 }
 
 export default function AchievementsPage() {
-  const [activeCategory, setActiveCategory] = useState<AchievementCategory | 'all'>('all');
-  const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<
+    AchievementCategory | "all"
+  >("all");
+  const [search, setSearch] = useState("");
 
   const { data: achievements, isLoading } = useAchievements(
-    activeCategory === 'all' ? undefined : activeCategory
+    activeCategory === "all" ? undefined : activeCategory,
   );
   const { data: people } = usePeople();
 
@@ -100,14 +133,14 @@ export default function AchievementsPage() {
   }, [people]);
 
   const featured = useMemo(
-    () => (achievements || []).filter(a => a.is_featured),
-    [achievements]
+    () => (achievements || []).filter((a) => a.is_featured),
+    [achievements],
   );
 
   const filtered = useMemo(() => {
     if (!search.trim()) return achievements || [];
     const q = search.toLowerCase();
-    return (achievements || []).filter(a => {
+    return (achievements || []).filter((a) => {
       const person = peopleMap.get(a.person_id);
       return (
         a.title.toLowerCase().includes(q) ||
@@ -137,16 +170,18 @@ export default function AchievementsPage() {
           <Trophy className="h-6 w-6" />
           Vinh danh con cháu
         </h1>
-        <p className="text-muted-foreground">Ghi nhận thành tích nổi bật của các thành viên trong dòng họ</p>
+        <p className="text-muted-foreground">
+          Ghi nhận thành tích nổi bật của các thành viên trong dòng họ
+        </p>
       </div>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex gap-2 flex-wrap">
-          {CATEGORIES.map(cat => (
+          {CATEGORIES.map((cat) => (
             <Button
               key={cat.value}
-              variant={activeCategory === cat.value ? 'default' : 'outline'}
+              variant={activeCategory === cat.value ? "default" : "outline"}
               size="sm"
               onClick={() => setActiveCategory(cat.value)}
             >
@@ -160,7 +195,7 @@ export default function AchievementsPage() {
           <Input
             placeholder="Tìm kiếm..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
@@ -177,8 +212,12 @@ export default function AchievementsPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {featured.map(a => (
-                <AchievementCard key={a.id} achievement={a} person={peopleMap.get(a.person_id)} />
+              {featured.map((a) => (
+                <AchievementCard
+                  key={a.id}
+                  achievement={a}
+                  person={peopleMap.get(a.person_id)}
+                />
               ))}
             </div>
           </CardContent>
@@ -199,8 +238,12 @@ export default function AchievementsPage() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.map(a => (
-              <AchievementCard key={a.id} achievement={a} person={peopleMap.get(a.person_id)} />
+            {filtered.map((a) => (
+              <AchievementCard
+                key={a.id}
+                achievement={a}
+                person={peopleMap.get(a.person_id)}
+              />
             ))}
           </div>
         )}

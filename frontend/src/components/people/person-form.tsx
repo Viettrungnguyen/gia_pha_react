@@ -6,18 +6,28 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { personSchema, type PersonFormData, defaultPersonValues } from '@/lib/validations/person';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  personSchema,
+  type PersonFormData,
+  defaultPersonValues,
+} from "@/lib/validations/person";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Form,
   FormControl,
@@ -26,9 +36,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Loader2, Save } from 'lucide-react';
-import type { Person } from '@/types';
+} from "@/components/ui/form";
+import { Loader2, Save } from "lucide-react";
+import type { Person } from "@/types";
 
 interface PersonFormProps {
   person?: Person;
@@ -38,50 +48,58 @@ interface PersonFormProps {
   isLoading?: boolean;
 }
 
-export function PersonForm({ person, defaultValues: extraDefaults, lockedGeneration, onSubmit, isLoading }: PersonFormProps) {
+export function PersonForm({
+  person,
+  defaultValues: extraDefaults,
+  lockedGeneration,
+  onSubmit,
+  isLoading,
+}: PersonFormProps) {
   const form = useForm<PersonFormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(personSchema) as any,
-    defaultValues: person ? {
-      handle: person.handle,
-      display_name: person.display_name,
-      first_name: person.first_name || '',
-      middle_name: person.middle_name || '',
-      surname: person.surname || '',
-      pen_name: person.pen_name || '',
-      taboo_name: person.taboo_name || '',
-      gender: person.gender,
-      generation: person.generation,
-      chi: person.chi || undefined,
-      birth_date: person.birth_date || '',
-      birth_year: person.birth_year || undefined,
-      birth_place: person.birth_place || '',
-      death_date: person.death_date || '',
-      death_year: person.death_year || undefined,
-      death_place: person.death_place || '',
-      death_lunar: person.death_lunar || '',
-      is_living: person.is_living,
-      is_patrilineal: person.is_patrilineal,
-      phone: person.phone || '',
-      email: person.email || '',
-      zalo: person.zalo || '',
-      facebook: person.facebook || '',
-      address: person.address || '',
-      hometown: person.hometown || '',
-      occupation: person.occupation || '',
-      biography: person.biography || '',
-      notes: person.notes || '',
-      avatar_url: person.avatar_url || '',
-      privacy_level: person.privacy_level,
-    } : { ...defaultPersonValues, ...extraDefaults },
+    defaultValues: person
+      ? {
+          handle: person.handle,
+          display_name: person.display_name,
+          first_name: person.first_name || "",
+          middle_name: person.middle_name || "",
+          surname: person.surname || "",
+          pen_name: person.pen_name || "",
+          taboo_name: person.taboo_name || "",
+          gender: person.gender,
+          generation: person.generation,
+          chi: person.chi || undefined,
+          birth_date: person.birth_date || "",
+          birth_year: person.birth_year || undefined,
+          birth_place: person.birth_place || "",
+          death_date: person.death_date || "",
+          death_year: person.death_year || undefined,
+          death_place: person.death_place || "",
+          death_lunar: person.death_lunar || "",
+          is_living: person.is_living,
+          is_patrilineal: person.is_patrilineal,
+          phone: person.phone || "",
+          email: person.email || "",
+          zalo: person.zalo || "",
+          facebook: person.facebook || "",
+          address: person.address || "",
+          hometown: person.hometown || "",
+          occupation: person.occupation || "",
+          biography: person.biography || "",
+          notes: person.notes || "",
+          avatar_url: person.avatar_url || "",
+          privacy_level: person.privacy_level,
+        }
+      : { ...defaultPersonValues, ...extraDefaults },
   });
 
-  const isLiving = form.watch('is_living');
+  const isLiving = form.watch("is_living");
 
   // Sync lockedGeneration into form whenever parent selection changes
   useEffect(() => {
     if (lockedGeneration !== undefined) {
-      form.setValue('generation', lockedGeneration, { shouldValidate: true });
+      form.setValue("generation", lockedGeneration, { shouldValidate: true });
     }
   }, [lockedGeneration, form]);
 
@@ -108,7 +126,7 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={form.control}
                 name="handle"
@@ -177,7 +195,9 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                     <FormControl>
                       <Input placeholder="Tên tự (courtesy name)" {...field} />
                     </FormControl>
-                    <FormDescription>Tên chữ dùng trong giao tiếp</FormDescription>
+                    <FormDescription>
+                      Tên chữ dùng trong giao tiếp
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -191,7 +211,9 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                     <FormControl>
                       <Input placeholder="Tên húy (taboo name)" {...field} />
                     </FormControl>
-                    <FormDescription>Tên thật, kiêng gọi trực tiếp</FormDescription>
+                    <FormDescription>
+                      Tên thật, kiêng gọi trực tiếp
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -205,7 +227,12 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Giới tính *</FormLabel>
-                    <Select onValueChange={(v) => field.onChange(parseInt(v) as 1 | 2)} defaultValue={field.value?.toString()}>
+                    <Select
+                      onValueChange={(v) =>
+                        field.onChange(parseInt(v) as 1 | 2)
+                      }
+                      defaultValue={field.value?.toString()}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Chọn" />
@@ -234,7 +261,11 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                         max={20}
                         {...field}
                         disabled={lockedGeneration !== undefined}
-                        className={lockedGeneration !== undefined ? 'bg-muted text-muted-foreground' : ''}
+                        className={
+                          lockedGeneration !== undefined
+                            ? "bg-muted text-muted-foreground"
+                            : ""
+                        }
                       />
                     </FormControl>
                     {lockedGeneration !== undefined && (
@@ -254,13 +285,19 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                   <FormItem>
                     <FormLabel>Chi</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="number" 
-                        min={1} 
-                        max={10} 
-                        {...field} 
-                        value={field.value ?? ''} 
-                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                      <Input
+                        type="number"
+                        min={1}
+                        max={10}
+                        {...field}
+                        value={field.value ?? ""}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value
+                              ? parseInt(e.target.value)
+                              : undefined,
+                          )
+                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -274,7 +311,10 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Quyền riêng tư</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value?.toString()}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue />
@@ -299,22 +339,30 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 render={({ field }) => (
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
                     </FormControl>
                     <FormLabel className="font-normal">Còn sống</FormLabel>
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={form.control}
                 name="is_patrilineal"
                 render={({ field }) => (
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
                     </FormControl>
-                    <FormLabel className="font-normal">Chính tộc (dòng cha)</FormLabel>
+                    <FormLabel className="font-normal">
+                      Chính tộc (dòng cha)
+                    </FormLabel>
                   </FormItem>
                 )}
               />
@@ -336,12 +384,18 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                   <FormItem>
                     <FormLabel>Năm sinh</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="number" 
-                        placeholder="1990" 
+                      <Input
+                        type="number"
+                        placeholder="1990"
                         {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                        value={field.value ?? ""}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value
+                              ? parseInt(e.target.value)
+                              : undefined,
+                          )
+                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -385,12 +439,18 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                     <FormItem>
                       <FormLabel>Năm mất</FormLabel>
                       <FormControl>
-                        <Input 
-                          type="number" 
-                          placeholder="2020" 
+                        <Input
+                          type="number"
+                          placeholder="2020"
                           {...field}
-                          value={field.value ?? ''}
-                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                          value={field.value ?? ""}
+                          onChange={(e) =>
+                            field.onChange(
+                              e.target.value
+                                ? parseInt(e.target.value)
+                                : undefined,
+                            )
+                          }
                         />
                       </FormControl>
                       <FormMessage />
@@ -447,7 +507,10 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 <FormItem>
                   <FormLabel>Quê quán</FormLabel>
                   <FormControl>
-                    <Input placeholder="Thạch Lâm, Thạch Hà, Hà Tĩnh" {...field} />
+                    <Input
+                      placeholder="Thạch Lâm, Thạch Hà, Hà Tĩnh"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -483,7 +546,11 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="email@example.com" {...field} />
+                      <Input
+                        type="email"
+                        placeholder="email@example.com"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -509,7 +576,10 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                   <FormItem>
                     <FormLabel>Facebook</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://facebook.com/username" {...field} />
+                      <Input
+                        placeholder="https://facebook.com/username"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -523,7 +593,10 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 <FormItem>
                   <FormLabel>Địa chỉ hiện tại</FormLabel>
                   <FormControl>
-                    <Input placeholder="123 Đường ABC, Quận XYZ, TP.HCM" {...field} />
+                    <Input
+                      placeholder="123 Đường ABC, Quận XYZ, TP.HCM"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -558,7 +631,11 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 <FormItem>
                   <FormLabel>Tiểu sử</FormLabel>
                   <FormControl>
-                    <Textarea rows={4} placeholder="Giới thiệu về người này..." {...field} />
+                    <Textarea
+                      rows={4}
+                      placeholder="Giới thiệu về người này..."
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -571,7 +648,11 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 <FormItem>
                   <FormLabel>Ghi chú</FormLabel>
                   <FormControl>
-                    <Textarea rows={3} placeholder="Ghi chú thêm..." {...field} />
+                    <Textarea
+                      rows={3}
+                      placeholder="Ghi chú thêm..."
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -584,7 +665,10 @@ export function PersonForm({ person, defaultValues: extraDefaults, lockedGenerat
                 <FormItem>
                   <FormLabel>URL Ảnh đại diện</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://example.com/avatar.jpg" {...field} />
+                    <Input
+                      placeholder="https://example.com/avatar.jpg"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

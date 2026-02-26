@@ -11,18 +11,27 @@ export function createDesktopStorage() {
   return {
     from(bucket: string) {
       return {
-        async upload(filePath: string, file: File, _options?: Record<string, unknown>) {
+        async upload(
+          filePath: string,
+          file: File,
+          _options?: Record<string, unknown>,
+        ) {
           const formData = new FormData();
-          formData.append('file', file);
+          formData.append("file", file);
 
           const response = await fetch(`/api/media/${bucket}/${filePath}`, {
-            method: 'POST',
+            method: "POST",
             body: formData,
           });
 
           if (!response.ok) {
-            const err = await response.json().catch(() => ({ error: 'Upload failed' }));
-            return { data: null, error: { message: err.error || 'Upload failed' } };
+            const err = await response
+              .json()
+              .catch(() => ({ error: "Upload failed" }));
+            return {
+              data: null,
+              error: { message: err.error || "Upload failed" },
+            };
           }
 
           return { data: { path: filePath }, error: null };
@@ -32,16 +41,19 @@ export function createDesktopStorage() {
           const errors: string[] = [];
           for (const p of paths) {
             const response = await fetch(`/api/media/${bucket}/${p}`, {
-              method: 'DELETE',
+              method: "DELETE",
             });
             if (!response.ok) {
               errors.push(p);
             }
           }
           if (errors.length > 0) {
-            return { data: null, error: { message: `Failed to delete: ${errors.join(', ')}` } };
+            return {
+              data: null,
+              error: { message: `Failed to delete: ${errors.join(", ")}` },
+            };
           }
-          return { data: paths.map(p => ({ name: p })), error: null };
+          return { data: paths.map((p) => ({ name: p })), error: null };
         },
 
         getPublicUrl(filePath: string) {

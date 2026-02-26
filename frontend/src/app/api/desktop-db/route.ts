@@ -8,22 +8,27 @@
  * @updated 2026-02-26
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, flushToDisk } from './sqlite-db';
-import { executeQuery } from './query-builder';
-import { handleRpc } from './rpc-handlers';
+import { NextRequest, NextResponse } from "next/server";
+import { getDatabase, flushToDisk } from "./sqlite-db";
+import { executeQuery } from "./query-builder";
+import { handleRpc } from "./rpc-handlers";
 
 /** Guard: only allow in desktop mode */
 function isDesktopMode(): boolean {
-  return process.env.NEXT_PUBLIC_DESKTOP_MODE === 'true' ||
-    process.env.DESKTOP_MODE === 'true';
+  return (
+    process.env.NEXT_PUBLIC_DESKTOP_MODE === "true" ||
+    process.env.DESKTOP_MODE === "true"
+  );
 }
 
 export async function POST(request: NextRequest) {
   if (!isDesktopMode()) {
     return NextResponse.json(
-      { data: null, error: { message: 'Desktop-only endpoint', code: 'DESKTOP_ONLY' } },
-      { status: 404 }
+      {
+        data: null,
+        error: { message: "Desktop-only endpoint", code: "DESKTOP_ONLY" },
+      },
+      { status: 404 },
     );
   }
 
@@ -32,7 +37,7 @@ export async function POST(request: NextRequest) {
     const db = await getDatabase();
 
     // Handle RPC calls
-    if (payload.method === 'rpc') {
+    if (payload.method === "rpc") {
       const result = handleRpc(db, payload.functionName, payload.params || {});
       return NextResponse.json(result);
     }
@@ -41,7 +46,11 @@ export async function POST(request: NextRequest) {
     const result = executeQuery(db, payload);
 
     // Flush to disk after write operations
-    if (payload.method === 'insert' || payload.method === 'update' || payload.method === 'delete') {
+    if (
+      payload.method === "insert" ||
+      payload.method === "update" ||
+      payload.method === "delete"
+    ) {
       flushToDisk();
     }
 
@@ -51,11 +60,11 @@ export async function POST(request: NextRequest) {
       {
         data: null,
         error: {
-          message: err instanceof Error ? err.message : 'Desktop DB error',
-          code: 'DESKTOP_DB_ERROR',
+          message: err instanceof Error ? err.message : "Desktop DB error",
+          code: "DESKTOP_DB_ERROR",
         },
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

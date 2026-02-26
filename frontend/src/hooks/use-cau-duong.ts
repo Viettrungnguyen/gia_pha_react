@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getCauDuongPools,
   getCauDuongPool,
@@ -24,25 +24,25 @@ import {
   delegateCauDuong,
   rescheduleCauDuong,
   completeCauDuong,
-} from '@/lib/supabase-data-cau-duong';
+} from "@/lib/supabase-data-cau-duong";
 import type {
   CauDuongPool,
   CauDuongAssignment,
   CauDuongCeremonyType,
-} from '@/types';
+} from "@/types";
 
 // ─── Query keys ───────────────────────────────────────────────────────────────
 
 export const cauDuongKeys = {
-  all: ['cau_duong'] as const,
-  pools: () => [...cauDuongKeys.all, 'pools'] as const,
+  all: ["cau_duong"] as const,
+  pools: () => [...cauDuongKeys.all, "pools"] as const,
   pool: (id: string) => [...cauDuongKeys.pools(), id] as const,
   assignments: (poolId: string, year?: number) =>
-    [...cauDuongKeys.all, 'assignments', poolId, year] as const,
+    [...cauDuongKeys.all, "assignments", poolId, year] as const,
   eligible: (poolId: string, year: number) =>
-    [...cauDuongKeys.all, 'eligible', poolId, year] as const,
+    [...cauDuongKeys.all, "eligible", poolId, year] as const,
   nextHost: (poolId: string) =>
-    [...cauDuongKeys.all, 'next_host', poolId] as const,
+    [...cauDuongKeys.all, "next_host", poolId] as const,
 };
 
 // ─── Pools ────────────────────────────────────────────────────────────────────
@@ -67,8 +67,9 @@ export function useCauDuongPool(id: string | undefined) {
 export function useCreateCauDuongPool() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<CauDuongPool, 'id' | 'created_at' | 'updated_at'>) =>
-      createCauDuongPool(input),
+    mutationFn: (
+      input: Omit<CauDuongPool, "id" | "created_at" | "updated_at">,
+    ) => createCauDuongPool(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cauDuongKeys.pools() });
     },
@@ -78,8 +79,13 @@ export function useCreateCauDuongPool() {
 export function useUpdateCauDuongPool() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: Partial<Omit<CauDuongPool, 'id' | 'created_at' | 'updated_at'>> }) =>
-      updateCauDuongPool(id, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: Partial<Omit<CauDuongPool, "id" | "created_at" | "updated_at">>;
+    }) => updateCauDuongPool(id, input),
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: cauDuongKeys.pool(id) });
       queryClient.invalidateQueries({ queryKey: cauDuongKeys.pools() });
@@ -89,7 +95,10 @@ export function useUpdateCauDuongPool() {
 
 // ─── Assignments ──────────────────────────────────────────────────────────────
 
-export function useCauDuongAssignments(poolId: string | undefined, year?: number) {
+export function useCauDuongAssignments(
+  poolId: string | undefined,
+  year?: number,
+) {
   return useQuery({
     queryKey: cauDuongKeys.assignments(poolId!, year),
     queryFn: () => getCauDuongAssignmentsWithPeople(poolId!, year),
@@ -101,11 +110,16 @@ export function useCauDuongAssignments(poolId: string | undefined, year?: number
 export function useCreateCauDuongAssignment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<CauDuongAssignment, 'id' | 'created_at' | 'updated_at'>) =>
-      createCauDuongAssignment(input),
+    mutationFn: (
+      input: Omit<CauDuongAssignment, "id" | "created_at" | "updated_at">,
+    ) => createCauDuongAssignment(input),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(data.pool_id) });
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.nextHost(data.pool_id) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(data.pool_id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.nextHost(data.pool_id),
+      });
     },
   });
 }
@@ -119,11 +133,15 @@ export function useUpdateCauDuongAssignment() {
       poolId,
     }: {
       id: string;
-      input: Partial<Omit<CauDuongAssignment, 'id' | 'created_at' | 'updated_at'>>;
+      input: Partial<
+        Omit<CauDuongAssignment, "id" | "created_at" | "updated_at">
+      >;
       poolId: string;
     }) => updateCauDuongAssignment(id, input),
     onSuccess: (_, { poolId }) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(poolId) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(poolId),
+      });
     },
   });
 }
@@ -145,8 +163,12 @@ export function useAutoAssignNextCeremony() {
       notes?: string;
     }) => autoAssignNextCeremony(poolId, year, ceremonyType, createdBy, notes),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(data.pool_id) });
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.nextHost(data.pool_id) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(data.pool_id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.nextHost(data.pool_id),
+      });
     },
   });
 }
@@ -166,7 +188,9 @@ export function useDelegateCauDuong() {
       poolId: string;
     }) => delegateCauDuong(assignmentId, actualHostPersonId, reason),
     onSuccess: (_, { poolId }) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(poolId) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(poolId),
+      });
     },
   });
 }
@@ -186,7 +210,9 @@ export function useRescheduleCauDuong() {
       poolId: string;
     }) => rescheduleCauDuong(assignmentId, actualDate, reason),
     onSuccess: (_, { poolId }) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(poolId) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(poolId),
+      });
     },
   });
 }
@@ -206,7 +232,9 @@ export function useCompleteCauDuong() {
       poolId: string;
     }) => completeCauDuong(assignmentId, actualDate, notes),
     onSuccess: (_, { poolId }) => {
-      queryClient.invalidateQueries({ queryKey: cauDuongKeys.assignments(poolId) });
+      queryClient.invalidateQueries({
+        queryKey: cauDuongKeys.assignments(poolId),
+      });
     },
   });
 }

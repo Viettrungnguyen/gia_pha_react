@@ -9,7 +9,7 @@
  * @updated 2026-02-25
  */
 
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 import type {
   CauDuongPool,
   CauDuongAssignment,
@@ -17,8 +17,8 @@ import type {
   CauDuongCeremonyType,
   CauDuongStatus,
   CAU_DUONG_CEREMONY_ORDER,
-} from '@/types';
-import type { Person } from '@/types';
+} from "@/types";
+import type { Person } from "@/types";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -26,7 +26,10 @@ import type { Person } from '@/types';
  * Tính tuổi âm: năm hiện tại - năm sinh + 1
  * Nếu chưa có năm sinh → trả về 0 (không xác định)
  */
-export function calcAgeLunar(birthYear: number | undefined | null, currentYear: number): number {
+export function calcAgeLunar(
+  birthYear: number | undefined | null,
+  currentYear: number,
+): number {
   if (!birthYear) return 0;
   return currentYear - birthYear + 1;
 }
@@ -65,7 +68,10 @@ export function isEligibleForCauDuong(
 export function buildDFSOrder(
   ancestorId: string,
   familiesByFatherId: Map<string, Array<{ id: string; sort_order: number }>>,
-  childrenByFamilyId: Map<string, Array<{ person_id: string; sort_order: number }>>,
+  childrenByFamilyId: Map<
+    string,
+    Array<{ person_id: string; sort_order: number }>
+  >,
 ): string[] {
   const result: string[] = [];
   const visited = new Set<string>(); // tránh vòng lặp nếu có dữ liệu lỗi
@@ -98,32 +104,34 @@ export function buildDFSOrder(
 
 export async function getCauDuongPools(): Promise<CauDuongPool[]> {
   const { data, error } = await supabase
-    .from('cau_duong_pools')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: true });
+    .from("cau_duong_pools")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
   if (error) throw error;
   return data || [];
 }
 
-export async function getCauDuongPool(id: string): Promise<CauDuongPool | null> {
+export async function getCauDuongPool(
+  id: string,
+): Promise<CauDuongPool | null> {
   const { data, error } = await supabase
-    .from('cau_duong_pools')
-    .select('*')
-    .eq('id', id)
+    .from("cau_duong_pools")
+    .select("*")
+    .eq("id", id)
     .single();
   if (error) {
-    if (error.code === 'PGRST116') return null;
+    if (error.code === "PGRST116") return null;
     throw error;
   }
   return data;
 }
 
 export async function createCauDuongPool(
-  input: Omit<CauDuongPool, 'id' | 'created_at' | 'updated_at'>,
+  input: Omit<CauDuongPool, "id" | "created_at" | "updated_at">,
 ): Promise<CauDuongPool> {
   const { data, error } = await supabase
-    .from('cau_duong_pools')
+    .from("cau_duong_pools")
     .insert(input)
     .select()
     .single();
@@ -133,12 +141,12 @@ export async function createCauDuongPool(
 
 export async function updateCauDuongPool(
   id: string,
-  input: Partial<Omit<CauDuongPool, 'id' | 'created_at' | 'updated_at'>>,
+  input: Partial<Omit<CauDuongPool, "id" | "created_at" | "updated_at">>,
 ): Promise<CauDuongPool> {
   const { data, error } = await supabase
-    .from('cau_duong_pools')
+    .from("cau_duong_pools")
     .update({ ...input, updated_at: new Date().toISOString() })
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
   if (error) throw error;
@@ -152,14 +160,14 @@ export async function getCauDuongAssignments(
   year?: number,
 ): Promise<CauDuongAssignment[]> {
   let query = supabase
-    .from('cau_duong_assignments')
-    .select('*')
-    .eq('pool_id', poolId)
-    .order('year', { ascending: false })
-    .order('ceremony_type', { ascending: true });
+    .from("cau_duong_assignments")
+    .select("*")
+    .eq("pool_id", poolId)
+    .order("year", { ascending: false })
+    .order("ceremony_type", { ascending: true });
 
   if (year !== undefined) {
-    query = query.eq('year', year);
+    query = query.eq("year", year);
   }
 
   const { data, error } = await query;
@@ -168,10 +176,10 @@ export async function getCauDuongAssignments(
 }
 
 export async function createCauDuongAssignment(
-  input: Omit<CauDuongAssignment, 'id' | 'created_at' | 'updated_at'>,
+  input: Omit<CauDuongAssignment, "id" | "created_at" | "updated_at">,
 ): Promise<CauDuongAssignment> {
   const { data, error } = await supabase
-    .from('cau_duong_assignments')
+    .from("cau_duong_assignments")
     .insert(input)
     .select()
     .single();
@@ -181,12 +189,12 @@ export async function createCauDuongAssignment(
 
 export async function updateCauDuongAssignment(
   id: string,
-  input: Partial<Omit<CauDuongAssignment, 'id' | 'created_at' | 'updated_at'>>,
+  input: Partial<Omit<CauDuongAssignment, "id" | "created_at" | "updated_at">>,
 ): Promise<CauDuongAssignment> {
   const { data, error } = await supabase
-    .from('cau_duong_assignments')
+    .from("cau_duong_assignments")
     .update({ ...input, updated_at: new Date().toISOString() })
-    .eq('id', id)
+    .eq("id", id)
     .select()
     .single();
   if (error) throw error;
@@ -205,13 +213,13 @@ export async function getEligibleMembersInDFSOrder(
 ): Promise<CauDuongEligibleMember[]> {
   // 1. Lấy config nhóm
   const pool = await getCauDuongPool(poolId);
-  if (!pool) throw new Error('Không tìm thấy nhóm Cầu đương');
+  if (!pool) throw new Error("Không tìm thấy nhóm Cầu đương");
 
   // 2. Lấy tất cả dữ liệu cần thiết song song
   const [peopleRes, familiesRes, childrenRes] = await Promise.all([
-    supabase.from('people').select('*'),
-    supabase.from('families').select('id, father_id, sort_order'),
-    supabase.from('children').select('family_id, person_id, sort_order'),
+    supabase.from("people").select("*"),
+    supabase.from("families").select("id, father_id, sort_order"),
+    supabase.from("children").select("family_id, person_id, sort_order"),
   ]);
 
   if (peopleRes.error) throw peopleRes.error;
@@ -223,10 +231,13 @@ export async function getEligibleMembersInDFSOrder(
   const allChildren = childrenRes.data || [];
 
   // 3. Build lookup maps
-  const peopleById = new Map<string, Person>(allPeople.map(p => [p.id, p]));
+  const peopleById = new Map<string, Person>(allPeople.map((p) => [p.id, p]));
 
   // families grouped by father_id
-  const familiesByFatherId = new Map<string, Array<{ id: string; sort_order: number }>>();
+  const familiesByFatherId = new Map<
+    string,
+    Array<{ id: string; sort_order: number }>
+  >();
   for (const f of allFamilies) {
     if (!f.father_id) continue;
     const arr = familiesByFatherId.get(f.father_id) || [];
@@ -235,7 +246,10 @@ export async function getEligibleMembersInDFSOrder(
   }
 
   // children grouped by family_id
-  const childrenByFamilyId = new Map<string, Array<{ person_id: string; sort_order: number }>>();
+  const childrenByFamilyId = new Map<
+    string,
+    Array<{ person_id: string; sort_order: number }>
+  >();
   for (const c of allChildren) {
     const arr = childrenByFamilyId.get(c.family_id) || [];
     arr.push({ person_id: c.person_id, sort_order: c.sort_order ?? 0 });
@@ -244,11 +258,15 @@ export async function getEligibleMembersInDFSOrder(
 
   // Set of person IDs that are fathers (đã lập gia đình)
   const fatherIds = new Set<string>(
-    allFamilies.filter(f => f.father_id).map(f => f.father_id as string),
+    allFamilies.filter((f) => f.father_id).map((f) => f.father_id as string),
   );
 
   // 4. DFS từ tổ tông → danh sách UUID con cháu theo thứ tự gia phả
-  const dfsOrder = buildDFSOrder(pool.ancestor_id, familiesByFatherId, childrenByFamilyId);
+  const dfsOrder = buildDFSOrder(
+    pool.ancestor_id,
+    familiesByFatherId,
+    childrenByFamilyId,
+  );
 
   // 5. Lọc và đóng gói kết quả
   const result: CauDuongEligibleMember[] = [];
@@ -261,7 +279,15 @@ export async function getEligibleMembersInDFSOrder(
     const ageLunar = calcAgeLunar(person.birth_year, currentYear);
     const married = fatherIds.has(person.id);
 
-    if (isEligibleForCauDuong(person, fatherIds, pool.min_generation, pool.max_age_lunar, currentYear)) {
+    if (
+      isEligibleForCauDuong(
+        person,
+        fatherIds,
+        pool.min_generation,
+        pool.max_age_lunar,
+        currentYear,
+      )
+    ) {
       result.push({
         person,
         dfsIndex,
@@ -289,12 +315,12 @@ export async function getNextHostInRotation(
   const [eligibleList, pastAssignments] = await Promise.all([
     getEligibleMembersInDFSOrder(poolId, currentYear),
     supabase
-      .from('cau_duong_assignments')
-      .select('rotation_index, host_person_id, year, ceremony_type')
-      .eq('pool_id', poolId)
-      .not('rotation_index', 'is', null)
-      .order('year', { ascending: false })
-      .order('ceremony_type', { ascending: false })
+      .from("cau_duong_assignments")
+      .select("rotation_index, host_person_id, year, ceremony_type")
+      .eq("pool_id", poolId)
+      .not("rotation_index", "is", null)
+      .order("year", { ascending: false })
+      .order("ceremony_type", { ascending: false })
       .limit(1),
   ]);
 
@@ -303,7 +329,10 @@ export async function getNextHostInRotation(
   const lastAssignment = pastAssignments.data?.[0];
   let nextIndex = 0;
 
-  if (lastAssignment?.rotation_index !== null && lastAssignment?.rotation_index !== undefined) {
+  if (
+    lastAssignment?.rotation_index !== null &&
+    lastAssignment?.rotation_index !== undefined
+  ) {
     nextIndex = (lastAssignment.rotation_index + 1) % eligibleList.length;
   }
 
@@ -327,7 +356,7 @@ export async function autoAssignNextCeremony(
   const currentYear = new Date().getFullYear();
   const next = await getNextHostInRotation(poolId, currentYear);
 
-  if (!next) throw new Error('Không có thành viên đủ điều kiện trong nhóm');
+  if (!next) throw new Error("Không có thành viên đủ điều kiện trong nhóm");
 
   return createCauDuongAssignment({
     pool_id: poolId,
@@ -335,7 +364,7 @@ export async function autoAssignNextCeremony(
     ceremony_type: ceremonyType,
     host_person_id: next.member.person.id,
     actual_host_person_id: undefined,
-    status: 'scheduled',
+    status: "scheduled",
     scheduled_date: undefined,
     actual_date: undefined,
     reason: undefined,
@@ -355,7 +384,7 @@ export async function delegateCauDuong(
 ): Promise<CauDuongAssignment> {
   return updateCauDuongAssignment(assignmentId, {
     actual_host_person_id: actualHostPersonId,
-    status: 'delegated',
+    status: "delegated",
     reason,
   });
 }
@@ -370,7 +399,7 @@ export async function rescheduleCauDuong(
 ): Promise<CauDuongAssignment> {
   return updateCauDuongAssignment(assignmentId, {
     actual_date: actualDate,
-    status: 'rescheduled',
+    status: "rescheduled",
     reason,
   });
 }
@@ -384,7 +413,7 @@ export async function completeCauDuong(
   notes?: string,
 ): Promise<CauDuongAssignment> {
   return updateCauDuongAssignment(assignmentId, {
-    status: 'completed',
+    status: "completed",
     actual_date: actualDate ?? undefined,
     notes: notes ?? undefined,
   });
@@ -396,7 +425,14 @@ export async function completeCauDuong(
 export async function getCauDuongAssignmentsWithPeople(
   poolId: string,
   year?: number,
-): Promise<Array<CauDuongAssignment & { host_person: Person | null; actual_host_person: Person | null }>> {
+): Promise<
+  Array<
+    CauDuongAssignment & {
+      host_person: Person | null;
+      actual_host_person: Person | null;
+    }
+  >
+> {
   const assignments = await getCauDuongAssignments(poolId, year);
 
   if (assignments.length === 0) return [];
@@ -408,20 +444,29 @@ export async function getCauDuongAssignmentsWithPeople(
     if (a.actual_host_person_id) personIds.add(a.actual_host_person_id);
   }
 
-  if (personIds.size === 0) return assignments.map(a => ({ ...a, host_person: null, actual_host_person: null }));
+  if (personIds.size === 0)
+    return assignments.map((a) => ({
+      ...a,
+      host_person: null,
+      actual_host_person: null,
+    }));
 
   const { data: people, error } = await supabase
-    .from('people')
-    .select('*')
-    .in('id', Array.from(personIds));
+    .from("people")
+    .select("*")
+    .in("id", Array.from(personIds));
 
   if (error) throw error;
 
-  const peopleById = new Map<string, Person>((people || []).map(p => [p.id, p]));
+  const peopleById = new Map<string, Person>(
+    (people || []).map((p) => [p.id, p]),
+  );
 
-  return assignments.map(a => ({
+  return assignments.map((a) => ({
     ...a,
-    host_person: a.host_person_id ? (peopleById.get(a.host_person_id) ?? null) : null,
+    host_person: a.host_person_id
+      ? (peopleById.get(a.host_person_id) ?? null)
+      : null,
     actual_host_person: a.actual_host_person_id
       ? (peopleById.get(a.actual_host_person_id) ?? null)
       : null,

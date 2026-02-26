@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   useCauDuongPools,
   useCreateCauDuongPool,
@@ -17,41 +17,64 @@ import {
   useAutoAssignNextCeremony,
   useUpdateCauDuongAssignment,
   useEligibleMembers,
-} from '@/hooks/use-cau-duong';
-import { usePeople } from '@/hooks/use-people';
-import { useAuth } from '@/components/auth/auth-provider';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+} from "@/hooks/use-cau-duong";
+import { usePeople } from "@/hooks/use-people";
+import { useAuth } from "@/components/auth/auth-provider";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
-} from '@/components/ui/dialog';
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import {
-  RotateCcw, Plus, Pencil, Zap, UserCheck, CalendarClock, CheckCircle2, Lock,
-} from 'lucide-react';
-import { toast } from 'sonner';
-import Link from 'next/link';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  RotateCcw,
+  Plus,
+  Pencil,
+  Zap,
+  UserCheck,
+  CalendarClock,
+  CheckCircle2,
+  Lock,
+} from "lucide-react";
+import { toast } from "sonner";
+import Link from "next/link";
 import {
   CAU_DUONG_CEREMONY_LABELS,
   CAU_DUONG_CEREMONY_ORDER,
   type CauDuongPool,
   type CauDuongCeremonyType,
   type CauDuongStatus,
-} from '@/types';
+} from "@/types";
 
 const currentYear = new Date().getFullYear();
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 1 + i);
 
 const STATUS_LABELS: Record<CauDuongStatus, string> = {
-  scheduled: 'Đã phân công',
-  completed: 'Đã hoàn thành',
-  delegated: 'Đã ủy quyền',
-  rescheduled: 'Đổi ngày',
-  cancelled: 'Đã hủy',
+  scheduled: "Đã phân công",
+  completed: "Đã hoàn thành",
+  delegated: "Đã ủy quyền",
+  rescheduled: "Đổi ngày",
+  cancelled: "Đã hủy",
 };
 
 // ─── Pool Form ────────────────────────────────────────────────────────────────
@@ -73,16 +96,18 @@ function PoolForm({
   }) => void;
   isPending: boolean;
 }) {
-  const [name, setName] = useState(pool?.name || '');
-  const [ancestorId, setAncestorId] = useState(pool?.ancestor_id || '');
-  const [minGen, setMinGen] = useState(pool?.min_generation?.toString() || '12');
-  const [maxAge, setMaxAge] = useState(pool?.max_age_lunar?.toString() || '70');
-  const [description, setDescription] = useState(pool?.description || '');
+  const [name, setName] = useState(pool?.name || "");
+  const [ancestorId, setAncestorId] = useState(pool?.ancestor_id || "");
+  const [minGen, setMinGen] = useState(
+    pool?.min_generation?.toString() || "12",
+  );
+  const [maxAge, setMaxAge] = useState(pool?.max_age_lunar?.toString() || "70");
+  const [description, setDescription] = useState(pool?.description || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !ancestorId) {
-      toast.error('Vui lòng điền tên nhóm và chọn tổ tông');
+      toast.error("Vui lòng điền tên nhóm và chọn tổ tông");
       return;
     }
     onSubmit({
@@ -100,18 +125,20 @@ function PoolForm({
         <Label>Tên nhóm *</Label>
         <Input
           value={name}
-          onChange={e => setName(e.target.value)}
+          onChange={(e) => setName(e.target.value)}
           placeholder="Nhánh ông Đặng Đình Nhân"
         />
       </div>
       <div>
         <Label>Tổ tông (gốc nhóm) *</Label>
         <Select value={ancestorId} onValueChange={setAncestorId}>
-          <SelectTrigger><SelectValue placeholder="Chọn tổ tông" /></SelectTrigger>
+          <SelectTrigger>
+            <SelectValue placeholder="Chọn tổ tông" />
+          </SelectTrigger>
           <SelectContent>
-            {people.map(p => (
+            {people.map((p) => (
               <SelectItem key={p.id} value={p.id}>
-                {p.display_name} {p.generation ? `(Đời ${p.generation})` : ''}
+                {p.display_name} {p.generation ? `(Đời ${p.generation})` : ""}
               </SelectItem>
             ))}
           </SelectContent>
@@ -123,7 +150,7 @@ function PoolForm({
           <Input
             type="number"
             value={minGen}
-            onChange={e => setMinGen(e.target.value)}
+            onChange={(e) => setMinGen(e.target.value)}
             min={1}
           />
         </div>
@@ -132,7 +159,7 @@ function PoolForm({
           <Input
             type="number"
             value={maxAge}
-            onChange={e => setMaxAge(e.target.value)}
+            onChange={(e) => setMaxAge(e.target.value)}
             min={1}
             max={120}
           />
@@ -142,13 +169,13 @@ function PoolForm({
         <Label>Mô tả</Label>
         <Textarea
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={(e) => setDescription(e.target.value)}
           rows={2}
           placeholder="Xoay vòng các nam giới đã lập gia đình, dưới 70 tuổi âm..."
         />
       </div>
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? 'Đang lưu...' : (pool ? 'Cập nhật' : 'Tạo nhóm')}
+        {isPending ? "Đang lưu..." : pool ? "Cập nhật" : "Tạo nhóm"}
       </Button>
     </form>
   );
@@ -168,12 +195,15 @@ function DelegateDialog({
   isPending: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [actualHostId, setActualHostId] = useState('');
-  const [reason, setReason] = useState('');
+  const [actualHostId, setActualHostId] = useState("");
+  const [reason, setReason] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!actualHostId) { toast.error('Chọn người thực hiện thay'); return; }
+    if (!actualHostId) {
+      toast.error("Chọn người thực hiện thay");
+      return;
+    }
     onConfirm(actualHostId, reason);
     setOpen(false);
   };
@@ -194,9 +224,11 @@ function DelegateDialog({
           <div>
             <Label>Người thực hiện thay *</Label>
             <Select value={actualHostId} onValueChange={setActualHostId}>
-              <SelectTrigger><SelectValue placeholder="Chọn thành viên" /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue placeholder="Chọn thành viên" />
+              </SelectTrigger>
               <SelectContent>
-                {eligibleMembers.map(m => (
+                {eligibleMembers.map((m) => (
                   <SelectItem key={m.person.id} value={m.person.id}>
                     {m.person.display_name}
                   </SelectItem>
@@ -208,13 +240,13 @@ function DelegateDialog({
             <Label>Lý do</Label>
             <Textarea
               value={reason}
-              onChange={e => setReason(e.target.value)}
+              onChange={(e) => setReason(e.target.value)}
               rows={2}
               placeholder="Đi công tác xa..."
             />
           </div>
           <Button type="submit" disabled={isPending} className="w-full">
-            {isPending ? 'Đang lưu...' : 'Xác nhận ủy quyền'}
+            {isPending ? "Đang lưu..." : "Xác nhận ủy quyền"}
           </Button>
         </form>
       </DialogContent>
@@ -232,12 +264,15 @@ function RescheduleDialog({
   isPending: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [date, setDate] = useState('');
-  const [reason, setReason] = useState('');
+  const [date, setDate] = useState("");
+  const [reason, setReason] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date) { toast.error('Chọn ngày thực hiện'); return; }
+    if (!date) {
+      toast.error("Chọn ngày thực hiện");
+      return;
+    }
     onConfirm(date, reason);
     setOpen(false);
   };
@@ -257,19 +292,23 @@ function RescheduleDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <Label>Ngày thực hiện *</Label>
-            <Input type="date" value={date} onChange={e => setDate(e.target.value)} />
+            <Input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </div>
           <div>
             <Label>Lý do</Label>
             <Textarea
               value={reason}
-              onChange={e => setReason(e.target.value)}
+              onChange={(e) => setReason(e.target.value)}
               rows={2}
               placeholder="Bận việc gia đình..."
             />
           </div>
           <Button type="submit" disabled={isPending} className="w-full">
-            {isPending ? 'Đang lưu...' : 'Xác nhận đổi ngày'}
+            {isPending ? "Đang lưu..." : "Xác nhận đổi ngày"}
           </Button>
         </form>
       </DialogContent>
@@ -293,7 +332,8 @@ export default function AdminCauDuongPage() {
   const firstPool = pools?.[0];
   const poolId = firstPool?.id;
 
-  const { data: assignments, isLoading: assignmentsLoading } = useCauDuongAssignments(poolId, selectedYear);
+  const { data: assignments, isLoading: assignmentsLoading } =
+    useCauDuongAssignments(poolId, selectedYear);
   const { data: eligibleMembers } = useEligibleMembers(poolId, selectedYear);
   const autoAssignMutation = useAutoAssignNextCeremony();
   const updateAssignmentMutation = useUpdateCauDuongAssignment();
@@ -304,8 +344,12 @@ export default function AdminCauDuongPage() {
         <Card>
           <CardContent className="py-12 text-center">
             <Lock className="h-10 w-10 mx-auto mb-4 text-muted-foreground opacity-40" />
-            <p className="text-muted-foreground">Bạn cần quyền biên tập viên để truy cập trang này</p>
-            <Button asChild className="mt-4"><Link href="/">Về trang chủ</Link></Button>
+            <p className="text-muted-foreground">
+              Bạn cần quyền biên tập viên để truy cập trang này
+            </p>
+            <Button asChild className="mt-4">
+              <Link href="/">Về trang chủ</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -313,66 +357,94 @@ export default function AdminCauDuongPage() {
   }
 
   const handleCreatePool = async (data: {
-    name: string; ancestor_id: string; min_generation: number; max_age_lunar: number; description?: string;
+    name: string;
+    ancestor_id: string;
+    min_generation: number;
+    max_age_lunar: number;
+    description?: string;
   }) => {
     try {
       await createPoolMutation.mutateAsync({ ...data, is_active: true });
-      toast.success('Đã tạo nhóm Cầu đương');
+      toast.success("Đã tạo nhóm Cầu đương");
       setPoolDialogOpen(false);
     } catch {
-      toast.error('Lỗi khi tạo nhóm');
+      toast.error("Lỗi khi tạo nhóm");
     }
   };
 
   const handleUpdatePool = async (data: {
-    name: string; ancestor_id: string; min_generation: number; max_age_lunar: number; description?: string;
+    name: string;
+    ancestor_id: string;
+    min_generation: number;
+    max_age_lunar: number;
+    description?: string;
   }) => {
     if (!editingPool) return;
     try {
-      await updatePoolMutation.mutateAsync({ id: editingPool.id, input: { ...data, is_active: editingPool.is_active } });
-      toast.success('Đã cập nhật nhóm');
+      await updatePoolMutation.mutateAsync({
+        id: editingPool.id,
+        input: { ...data, is_active: editingPool.is_active },
+      });
+      toast.success("Đã cập nhật nhóm");
       setPoolDialogOpen(false);
       setEditingPool(undefined);
     } catch {
-      toast.error('Lỗi khi cập nhật nhóm');
+      toast.error("Lỗi khi cập nhật nhóm");
     }
   };
 
   const handleAutoAssign = async (ceremonyType: CauDuongCeremonyType) => {
     if (!poolId) return;
     try {
-      await autoAssignMutation.mutateAsync({ poolId, year: selectedYear, ceremonyType, createdBy: profile?.id ?? '' });
+      await autoAssignMutation.mutateAsync({
+        poolId,
+        year: selectedYear,
+        ceremonyType,
+        createdBy: profile?.id ?? "",
+      });
       toast.success(`Đã phân công ${CAU_DUONG_CEREMONY_LABELS[ceremonyType]}`);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi khi phân công');
+      toast.error(err instanceof Error ? err.message : "Lỗi khi phân công");
     }
   };
 
-  const handleDelegate = async (assignmentId: string, actualHostPersonId: string, reason: string) => {
+  const handleDelegate = async (
+    assignmentId: string,
+    actualHostPersonId: string,
+    reason: string,
+  ) => {
     if (!poolId) return;
     try {
       await updateAssignmentMutation.mutateAsync({
         id: assignmentId,
         poolId,
-        input: { actual_host_person_id: actualHostPersonId, reason, status: 'delegated' },
+        input: {
+          actual_host_person_id: actualHostPersonId,
+          reason,
+          status: "delegated",
+        },
       });
-      toast.success('Đã ghi nhận ủy quyền');
+      toast.success("Đã ghi nhận ủy quyền");
     } catch {
-      toast.error('Lỗi khi ủy quyền');
+      toast.error("Lỗi khi ủy quyền");
     }
   };
 
-  const handleReschedule = async (assignmentId: string, actualDate: string, reason: string) => {
+  const handleReschedule = async (
+    assignmentId: string,
+    actualDate: string,
+    reason: string,
+  ) => {
     if (!poolId) return;
     try {
       await updateAssignmentMutation.mutateAsync({
         id: assignmentId,
         poolId,
-        input: { actual_date: actualDate, reason, status: 'rescheduled' },
+        input: { actual_date: actualDate, reason, status: "rescheduled" },
       });
-      toast.success('Đã cập nhật ngày thực hiện');
+      toast.success("Đã cập nhật ngày thực hiện");
     } catch {
-      toast.error('Lỗi khi đổi ngày');
+      toast.error("Lỗi khi đổi ngày");
     }
   };
 
@@ -382,11 +454,14 @@ export default function AdminCauDuongPage() {
       await updateAssignmentMutation.mutateAsync({
         id: assignmentId,
         poolId,
-        input: { status: 'completed', actual_date: new Date().toISOString().split('T')[0] },
+        input: {
+          status: "completed",
+          actual_date: new Date().toISOString().split("T")[0],
+        },
       });
-      toast.success('Đã ghi nhận hoàn thành');
+      toast.success("Đã ghi nhận hoàn thành");
     } catch {
-      toast.error('Lỗi khi cập nhật');
+      toast.error("Lỗi khi cập nhật");
     }
   };
 
@@ -404,37 +479,49 @@ export default function AdminCauDuongPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select value={selectedYear.toString()} onValueChange={v => setSelectedYear(Number(v))}>
+          <Select
+            value={selectedYear.toString()}
+            onValueChange={(v) => setSelectedYear(Number(v))}
+          >
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {YEAR_OPTIONS.map(y => (
-                <SelectItem key={y} value={y.toString()}>Năm {y}</SelectItem>
+              {YEAR_OPTIONS.map((y) => (
+                <SelectItem key={y} value={y.toString()}>
+                  Năm {y}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Dialog
             open={poolDialogOpen}
-            onOpenChange={open => { setPoolDialogOpen(open); if (!open) setEditingPool(undefined); }}
+            onOpenChange={(open) => {
+              setPoolDialogOpen(open);
+              if (!open) setEditingPool(undefined);
+            }}
           >
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4 mr-2" />
-                {firstPool ? 'Sửa nhóm' : 'Tạo nhóm'}
+                {firstPool ? "Sửa nhóm" : "Tạo nhóm"}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>{editingPool ? 'Sửa nhóm Cầu đương' : 'Tạo nhóm Cầu đương'}</DialogTitle>
+                <DialogTitle>
+                  {editingPool ? "Sửa nhóm Cầu đương" : "Tạo nhóm Cầu đương"}
+                </DialogTitle>
               </DialogHeader>
               <PoolForm
-                key={editingPool?.id || 'new'}
+                key={editingPool?.id || "new"}
                 pool={editingPool}
                 people={people || []}
                 onSubmit={editingPool ? handleUpdatePool : handleCreatePool}
-                isPending={createPoolMutation.isPending || updatePoolMutation.isPending}
+                isPending={
+                  createPoolMutation.isPending || updatePoolMutation.isPending
+                }
               />
             </DialogContent>
           </Dialog>
@@ -443,13 +530,19 @@ export default function AdminCauDuongPage() {
 
       {/* Pool info */}
       {poolsLoading ? (
-        <Card><CardContent className="py-4 animate-pulse"><div className="h-4 bg-muted rounded w-48" /></CardContent></Card>
+        <Card>
+          <CardContent className="py-4 animate-pulse">
+            <div className="h-4 bg-muted rounded w-48" />
+          </CardContent>
+        </Card>
       ) : !firstPool ? (
         <Card className="border-dashed">
           <CardContent className="py-10 text-center text-muted-foreground">
             <RotateCcw className="h-10 w-10 mx-auto mb-3 opacity-30" />
             <p className="font-medium mb-1">Chưa có nhóm Cầu đương</p>
-            <p className="text-sm">Nhấn &quot;Tạo nhóm&quot; để bắt đầu cấu hình</p>
+            <p className="text-sm">
+              Nhấn &quot;Tạo nhóm&quot; để bắt đầu cấu hình
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -458,13 +551,17 @@ export default function AdminCauDuongPage() {
             <div className="text-sm">
               <span className="font-medium">{firstPool.name}</span>
               <span className="text-muted-foreground ml-2">
-                · Đời {firstPool.min_generation}+ · Dưới {firstPool.max_age_lunar} tuổi âm
+                · Đời {firstPool.min_generation}+ · Dưới{" "}
+                {firstPool.max_age_lunar} tuổi âm
               </span>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => { setEditingPool(firstPool); setPoolDialogOpen(true); }}
+              onClick={() => {
+                setEditingPool(firstPool);
+                setPoolDialogOpen(true);
+              }}
             >
               <Pencil className="h-3.5 w-3.5 mr-1" />
               Chỉnh sửa
@@ -482,20 +579,27 @@ export default function AdminCauDuongPage() {
                 Lịch phân công năm {selectedYear}
               </CardTitle>
               <CardDescription>
-                {eligibleMembers?.length ?? '...'} thành viên đủ điều kiện trong vòng xoay
+                {eligibleMembers?.length ?? "..."} thành viên đủ điều kiện trong
+                vòng xoay
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {assignmentsLoading ? (
                 <div className="space-y-2">
-                  {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="animate-pulse h-16 bg-muted rounded-lg" />
+                  {[1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="animate-pulse h-16 bg-muted rounded-lg"
+                    />
                   ))}
                 </div>
               ) : (
-                CAU_DUONG_CEREMONY_ORDER.map(ceremonyType => {
-                  const assignment = assignments?.find(a => a.ceremony_type === ceremonyType);
-                  const canAction = assignment && assignment.status === 'scheduled';
+                CAU_DUONG_CEREMONY_ORDER.map((ceremonyType) => {
+                  const assignment = assignments?.find(
+                    (a) => a.ceremony_type === ceremonyType,
+                  );
+                  const canAction =
+                    assignment && assignment.status === "scheduled";
 
                   return (
                     <div
@@ -510,25 +614,39 @@ export default function AdminCauDuongPage() {
                           <div className="text-xs text-muted-foreground mt-0.5 space-y-0.5">
                             <p>
                               <span className="font-medium text-foreground">
-                                {assignment.host_person?.display_name ?? '—'}
+                                {assignment.host_person?.display_name ?? "—"}
                               </span>
                               {assignment.actual_host_person &&
-                                assignment.actual_host_person.id !== assignment.host_person?.id && (
+                                assignment.actual_host_person.id !==
+                                  assignment.host_person?.id && (
                                   <span className="ml-1">
-                                    → <span className="font-medium">{assignment.actual_host_person.display_name}</span>
-                                    {' '}(ủy quyền)
+                                    →{" "}
+                                    <span className="font-medium">
+                                      {
+                                        assignment.actual_host_person
+                                          .display_name
+                                      }
+                                    </span>{" "}
+                                    (ủy quyền)
                                   </span>
                                 )}
                             </p>
-                            {assignment.reason && <p className="italic">{assignment.reason}</p>}
+                            {assignment.reason && (
+                              <p className="italic">{assignment.reason}</p>
+                            )}
                             {assignment.actual_date && (
                               <p>
-                                Ngày: {new Date(assignment.actual_date).toLocaleDateString('vi-VN')}
+                                Ngày:{" "}
+                                {new Date(
+                                  assignment.actual_date,
+                                ).toLocaleDateString("vi-VN")}
                               </p>
                             )}
                           </div>
                         ) : (
-                          <p className="text-xs text-muted-foreground mt-0.5">Chưa phân công</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            Chưa phân công
+                          </p>
                         )}
                       </div>
 
@@ -536,8 +654,11 @@ export default function AdminCauDuongPage() {
                         {assignment && (
                           <Badge
                             variant={
-                              assignment.status === 'completed' ? 'default' :
-                              assignment.status === 'cancelled' ? 'destructive' : 'secondary'
+                              assignment.status === "completed"
+                                ? "default"
+                                : assignment.status === "cancelled"
+                                  ? "destructive"
+                                  : "secondary"
                             }
                           >
                             {STATUS_LABELS[assignment.status]}
@@ -561,7 +682,11 @@ export default function AdminCauDuongPage() {
                               assignmentId={assignment.id}
                               eligibleMembers={eligibleMembers || []}
                               onConfirm={(actualHostId, reason) =>
-                                handleDelegate(assignment.id, actualHostId, reason)
+                                handleDelegate(
+                                  assignment.id,
+                                  actualHostId,
+                                  reason,
+                                )
                               }
                               isPending={updateAssignmentMutation.isPending}
                             />
@@ -596,7 +721,8 @@ export default function AdminCauDuongPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Danh sách xoay vòng</CardTitle>
               <CardDescription>
-                Thứ tự DFS preorder — đời trên trước, trong mỗi đời theo thứ tự gia đình
+                Thứ tự DFS preorder — đời trên trước, trong mỗi đời theo thứ tự
+                gia đình
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -619,12 +745,12 @@ export default function AdminCauDuongPage() {
                           <p className="font-medium">{m.person.display_name}</p>
                           <p className="text-xs text-muted-foreground">
                             Đời {m.person.generation}
-                            {m.person.chi ? ` · Chi ${m.person.chi}` : ''}
+                            {m.person.chi ? ` · Chi ${m.person.chi}` : ""}
                           </p>
                         </div>
                       </div>
                       <span className="text-xs text-muted-foreground">
-                        {m.ageLunar > 0 ? `${m.ageLunar} tuổi âm` : ''}
+                        {m.ageLunar > 0 ? `${m.ageLunar} tuổi âm` : ""}
                       </span>
                     </div>
                   ))}

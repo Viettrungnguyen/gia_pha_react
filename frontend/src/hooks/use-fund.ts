@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getFundTransactions,
   getFundBalance,
@@ -18,16 +18,22 @@ import {
   createScholarship,
   updateScholarshipStatus,
   deleteScholarship,
-} from '@/lib/supabase-data-fund';
-import type { CreateFundTransactionInput, CreateScholarshipInput, ScholarshipStatus } from '@/types';
+} from "@/lib/supabase-data-fund";
+import type {
+  CreateFundTransactionInput,
+  CreateScholarshipInput,
+  ScholarshipStatus,
+} from "@/types";
 
 export const fundKeys = {
-  all: ['fund'] as const,
-  transactions: () => [...fundKeys.all, 'transactions'] as const,
-  transactionsByYear: (year?: string) => [...fundKeys.transactions(), { year }] as const,
-  balance: () => [...fundKeys.all, 'balance'] as const,
-  scholarships: () => [...fundKeys.all, 'scholarships'] as const,
-  scholarshipsByYear: (year?: string) => [...fundKeys.scholarships(), { year }] as const,
+  all: ["fund"] as const,
+  transactions: () => [...fundKeys.all, "transactions"] as const,
+  transactionsByYear: (year?: string) =>
+    [...fundKeys.transactions(), { year }] as const,
+  balance: () => [...fundKeys.all, "balance"] as const,
+  scholarships: () => [...fundKeys.all, "scholarships"] as const,
+  scholarshipsByYear: (year?: string) =>
+    [...fundKeys.scholarships(), { year }] as const,
 };
 
 // ─── Fund Transactions ───────────────────────────────────────────────────────
@@ -50,7 +56,8 @@ export function useFundBalance() {
 export function useCreateFundTransaction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateFundTransactionInput) => createFundTransaction(input),
+    mutationFn: (input: CreateFundTransactionInput) =>
+      createFundTransaction(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: fundKeys.all });
     },
@@ -89,8 +96,15 @@ export function useCreateScholarship() {
 export function useUpdateScholarshipStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status, approvedBy }: { id: string; status: ScholarshipStatus; approvedBy?: string }) =>
-      updateScholarshipStatus(id, status, approvedBy),
+    mutationFn: ({
+      id,
+      status,
+      approvedBy,
+    }: {
+      id: string;
+      status: ScholarshipStatus;
+      approvedBy?: string;
+    }) => updateScholarshipStatus(id, status, approvedBy),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: fundKeys.all });
     },

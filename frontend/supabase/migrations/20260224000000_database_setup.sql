@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS families (
     handle          VARCHAR(50) UNIQUE NOT NULL,
     father_id       UUID REFERENCES people(id) ON DELETE SET NULL,
     mother_id       UUID REFERENCES people(id) ON DELETE SET NULL,
-    marriage_date   DATE,
+        marriage_year   VARCHAR(8),
     marriage_place  VARCHAR(255),
     divorce_date    DATE,
     notes           TEXT,

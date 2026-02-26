@@ -6,17 +6,28 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useProfiles, useUpdateUserRole, useUpdateLinkedPerson, useUpdateEditRootPerson } from '@/hooks/use-profiles';
-import { useSearchPeople, usePerson } from '@/hooks/use-people';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Input } from '@/components/ui/input';
+import { useState } from "react";
+import {
+  useProfiles,
+  useUpdateUserRole,
+  useUpdateLinkedPerson,
+  useUpdateEditRootPerson,
+} from "@/hooks/use-profiles";
+import { useSearchPeople, usePerson } from "@/hooks/use-people";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -24,14 +35,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +52,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -49,8 +60,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Users,
   ArrowLeft,
@@ -62,29 +73,32 @@ import {
   Search,
   X,
   GitBranch,
-} from 'lucide-react';
-import Link from 'next/link';
-import { toast } from 'sonner';
-import type { UserRole } from '@/types';
-import type { Person, Profile } from '@/types';
+} from "lucide-react";
+import Link from "next/link";
+import { toast } from "sonner";
+import type { UserRole } from "@/types";
+import type { Person, Profile } from "@/types";
 
 // ─── Role config ──────────────────────────────────────────────────────────────
 
-const roleLabels: Record<UserRole, { label: string; color: string; description: string }> = {
+const roleLabels: Record<
+  UserRole,
+  { label: string; color: string; description: string }
+> = {
   admin: {
-    label: 'Quản trị viên',
-    color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-    description: 'Toàn quyền quản trị hệ thống',
+    label: "Quản trị viên",
+    color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+    description: "Toàn quyền quản trị hệ thống",
   },
   editor: {
-    label: 'Biên tập viên',
-    color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-    description: 'Thêm, sửa, xóa dữ liệu thành viên',
+    label: "Biên tập viên",
+    color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+    description: "Thêm, sửa, xóa dữ liệu thành viên",
   },
   viewer: {
-    label: 'Người xem',
-    color: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
-    description: 'Chỉ xem thông tin, không chỉnh sửa',
+    label: "Người xem",
+    color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+    description: "Chỉ xem thông tin, không chỉnh sửa",
   },
 };
 
@@ -98,8 +112,14 @@ interface PersonComboboxProps {
   excludeId?: string;
 }
 
-function PersonCombobox({ label, hint, selected, onSelect, excludeId }: PersonComboboxProps) {
-  const [query, setQuery] = useState('');
+function PersonCombobox({
+  label,
+  hint,
+  selected,
+  onSelect,
+  excludeId,
+}: PersonComboboxProps) {
+  const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const { data: results, isFetching } = useSearchPeople(query);
 
@@ -113,16 +133,27 @@ function PersonCombobox({ label, hint, selected, onSelect, excludeId }: PersonCo
         <div className="flex items-center gap-2 p-2 rounded-md border bg-muted/50">
           <div
             className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${
-              selected.gender === 1 ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'
+              selected.gender === 1
+                ? "bg-blue-100 text-blue-700"
+                : "bg-pink-100 text-pink-700"
             }`}
           >
             {selected.display_name.slice(-1)}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{selected.display_name}</p>
-            <p className="text-xs text-muted-foreground">Đời {selected.generation}</p>
+            <p className="text-sm font-medium truncate">
+              {selected.display_name}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Đời {selected.generation}
+            </p>
           </div>
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" onClick={() => onSelect(null)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0 shrink-0"
+            onClick={() => onSelect(null)}
+          >
             <X className="h-3 w-3" />
           </Button>
         </div>
@@ -145,7 +176,9 @@ function PersonCombobox({ label, hint, selected, onSelect, excludeId }: PersonCo
               {isFetching ? (
                 <p className="p-3 text-sm text-muted-foreground">Đang tìm...</p>
               ) : filtered.length === 0 ? (
-                <p className="p-3 text-sm text-muted-foreground">Không tìm thấy</p>
+                <p className="p-3 text-sm text-muted-foreground">
+                  Không tìm thấy
+                </p>
               ) : (
                 filtered.map((person) => (
                   <button
@@ -155,20 +188,26 @@ function PersonCombobox({ label, hint, selected, onSelect, excludeId }: PersonCo
                     onMouseDown={(e) => {
                       e.preventDefault();
                       onSelect(person);
-                      setQuery('');
+                      setQuery("");
                       setOpen(false);
                     }}
                   >
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${
-                        person.gender === 1 ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'
+                        person.gender === 1
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-pink-100 text-pink-700"
                       }`}
                     >
                       {person.display_name.slice(-1)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{person.display_name}</p>
-                      <p className="text-xs text-muted-foreground">Đời {person.generation}</p>
+                      <p className="text-sm font-medium truncate">
+                        {person.display_name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Đời {person.generation}
+                      </p>
                     </div>
                   </button>
                 ))
@@ -185,11 +224,15 @@ function PersonCombobox({ label, hint, selected, onSelect, excludeId }: PersonCo
 
 function PersonName({ personId }: { personId?: string }) {
   const { data: person, isLoading } = usePerson(personId);
-  if (!personId) return <span className="text-muted-foreground text-xs">—</span>;
-  if (isLoading) return <span className="text-xs text-muted-foreground">...</span>;
+  if (!personId)
+    return <span className="text-muted-foreground text-xs">—</span>;
+  if (isLoading)
+    return <span className="text-xs text-muted-foreground">...</span>;
   if (!person) return <span className="text-xs text-muted-foreground">—</span>;
   return (
-    <span className="text-xs font-medium truncate max-w-[120px] block">{person.display_name}</span>
+    <span className="text-xs font-medium truncate max-w-[120px] block">
+      {person.display_name}
+    </span>
   );
 }
 
@@ -201,7 +244,11 @@ interface TreeMappingDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps) {
+function TreeMappingDialog({
+  user,
+  open,
+  onOpenChange,
+}: TreeMappingDialogProps) {
   const { data: initialLinked } = usePerson(user.linked_person);
   const { data: initialEditRoot } = usePerson(user.edit_root_person_id);
 
@@ -210,7 +257,11 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
   const [initialized, setInitialized] = useState(false);
 
   // Initialise selections from current profile values when dialog opens
-  if (open && !initialized && (initialLinked !== undefined || !user.linked_person)) {
+  if (
+    open &&
+    !initialized &&
+    (initialLinked !== undefined || !user.linked_person)
+  ) {
     setLinkedPerson(initialLinked ?? null);
     setEditRootPerson(initialEditRoot ?? null);
     setInitialized(true);
@@ -227,13 +278,19 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
   const handleSave = async () => {
     try {
       await Promise.all([
-        updateLinked.mutateAsync({ userId: user.user_id, personId: linkedPerson?.id ?? null }),
-        updateEditRoot.mutateAsync({ userId: user.user_id, personId: editRootPerson?.id ?? null }),
+        updateLinked.mutateAsync({
+          userId: user.user_id,
+          personId: linkedPerson?.id ?? null,
+        }),
+        updateEditRoot.mutateAsync({
+          userId: user.user_id,
+          personId: editRootPerson?.id ?? null,
+        }),
       ]);
       toast.success(`Đã lưu cài đặt cây cho ${user.full_name || user.email}`);
       handleClose();
     } catch (err) {
-      toast.error('Lỗi khi lưu cài đặt');
+      toast.error("Lỗi khi lưu cài đặt");
       console.error(err);
     }
   };
@@ -241,7 +298,12 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
   const isSaving = updateLinked.isPending || updateEditRoot.isPending;
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) handleClose();
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -249,8 +311,8 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
             Gắn vào cây gia phả
           </DialogTitle>
           <DialogDescription>
-            <strong>{user.full_name || user.email}</strong>
-            {' '}— Liên kết tài khoản với thành viên trong cây.
+            <strong>{user.full_name || user.email}</strong> — Liên kết tài khoản
+            với thành viên trong cây.
           </DialogDescription>
         </DialogHeader>
 
@@ -262,7 +324,7 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
             onSelect={setLinkedPerson}
           />
 
-          {user.role === 'editor' && (
+          {user.role === "editor" && (
             <PersonCombobox
               label="Phạm vi sửa (tùy chọn)"
               hint="Chỉ sửa được người này và toàn bộ con cháu. Để trống = sửa toàn bộ cây."
@@ -271,10 +333,11 @@ function TreeMappingDialog({ user, open, onOpenChange }: TreeMappingDialogProps)
             />
           )}
 
-          {user.role !== 'editor' && (
+          {user.role !== "editor" && (
             <p className="text-xs text-muted-foreground bg-muted rounded-md p-3">
-              Phạm vi sửa chỉ áp dụng cho vai trò <strong>Biên tập viên</strong>.
-              Hiện tại người dùng này là <strong>{roleLabels[user.role].label}</strong>.
+              Phạm vi sửa chỉ áp dụng cho vai trò <strong>Biên tập viên</strong>
+              . Hiện tại người dùng này là{" "}
+              <strong>{roleLabels[user.role].label}</strong>.
             </p>
           )}
         </div>
@@ -318,7 +381,12 @@ export default function UsersPage() {
 
   const [mappingUser, setMappingUser] = useState<Profile | null>(null);
 
-  const handleRoleChange = (userId: string, newRole: UserRole, currentRole: UserRole, userName: string) => {
+  const handleRoleChange = (
+    userId: string,
+    newRole: UserRole,
+    currentRole: UserRole,
+    userName: string,
+  ) => {
     if (newRole === currentRole) return;
     setConfirmDialog({ open: true, userId, currentRole, newRole, userName });
   };
@@ -326,10 +394,13 @@ export default function UsersPage() {
   const confirmRoleChange = async () => {
     if (!confirmDialog) return;
     try {
-      await updateRole.mutateAsync({ userId: confirmDialog.userId, role: confirmDialog.newRole });
+      await updateRole.mutateAsync({
+        userId: confirmDialog.userId,
+        role: confirmDialog.newRole,
+      });
       toast.success(`Đã cập nhật quyền cho ${confirmDialog.userName}`);
     } catch (err) {
-      toast.error('Lỗi khi cập nhật quyền');
+      toast.error("Lỗi khi cập nhật quyền");
       console.error(err);
     } finally {
       setConfirmDialog(null);
@@ -337,7 +408,11 @@ export default function UsersPage() {
   };
 
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    new Date(dateStr).toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
 
   return (
     <div className="container mx-auto p-4 space-y-6">
@@ -355,7 +430,9 @@ export default function UsersPage() {
               <UserCog className="h-6 w-6" />
               Quản lý người dùng
             </h1>
-            <p className="text-muted-foreground">Phân quyền, gắn tài khoản vào cây gia phả</p>
+            <p className="text-muted-foreground">
+              Phân quyền, gắn tài khoản vào cây gia phả
+            </p>
           </div>
         </div>
       </div>
@@ -370,10 +447,20 @@ export default function UsersPage() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {(Object.entries(roleLabels) as [UserRole, typeof roleLabels[UserRole]][]).map(([role, info]) => (
-              <div key={role} className="flex items-start gap-3 p-3 rounded-lg border">
+            {(
+              Object.entries(roleLabels) as [
+                UserRole,
+                (typeof roleLabels)[UserRole],
+              ][]
+            ).map(([role, info]) => (
+              <div
+                key={role}
+                className="flex items-start gap-3 p-3 rounded-lg border"
+              >
                 <Badge className={info.color}>{info.label}</Badge>
-                <span className="text-sm text-muted-foreground">{info.description}</span>
+                <span className="text-sm text-muted-foreground">
+                  {info.description}
+                </span>
               </div>
             ))}
           </div>
@@ -388,7 +475,9 @@ export default function UsersPage() {
             Danh sách người dùng
           </CardTitle>
           <CardDescription>
-            {isLoading ? 'Đang tải...' : `${profiles?.length || 0} người dùng đã đăng ký`}
+            {isLoading
+              ? "Đang tải..."
+              : `${profiles?.length || 0} người dùng đã đăng ký`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -408,7 +497,11 @@ export default function UsersPage() {
           ) : error ? (
             <div className="py-8 text-center text-destructive">
               <p>Lỗi khi tải danh sách: {error.message}</p>
-              <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+              <Button
+                variant="outline"
+                className="mt-4"
+                onClick={() => window.location.reload()}
+              >
                 Thử lại
               </Button>
             </div>
@@ -419,8 +512,12 @@ export default function UsersPage() {
                   <TableHead>Người dùng</TableHead>
                   <TableHead className="hidden sm:table-cell">Email</TableHead>
                   <TableHead>Vai trò</TableHead>
-                  <TableHead className="hidden lg:table-cell">Cây gia phả</TableHead>
-                  <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    Cây gia phả
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    Ngày tạo
+                  </TableHead>
                   <TableHead className="text-right">Thao tác</TableHead>
                 </TableRow>
               </TableHeader>
@@ -432,16 +529,24 @@ export default function UsersPage() {
                         <Avatar className="h-9 w-9">
                           <AvatarImage src={user.avatar_url} />
                           <AvatarFallback>
-                            {(user.full_name || user.email).charAt(0).toUpperCase()}
+                            {(user.full_name || user.email)
+                              .charAt(0)
+                              .toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">{user.full_name || 'Chưa cập nhật'}</p>
-                          <p className="text-xs text-muted-foreground sm:hidden">{user.email}</p>
+                          <p className="font-medium">
+                            {user.full_name || "Chưa cập nhật"}
+                          </p>
+                          <p className="text-xs text-muted-foreground sm:hidden">
+                            {user.email}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell">{user.email}</TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      {user.email}
+                    </TableCell>
                     <TableCell>
                       <Badge className={roleLabels[user.role].color}>
                         {roleLabels[user.role].label}
@@ -456,7 +561,9 @@ export default function UsersPage() {
                             <PersonName personId={user.linked_person} />
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Chưa gắn</span>
+                          <span className="text-xs text-muted-foreground">
+                            Chưa gắn
+                          </span>
                         )}
                         {user.edit_root_person_id && (
                           <div className="flex items-center gap-1 text-xs text-blue-600">
@@ -466,7 +573,9 @@ export default function UsersPage() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell">{formatDate(user.created_at)}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {formatDate(user.created_at)}
+                    </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         {/* Tree mapping button */}
@@ -531,25 +640,38 @@ export default function UsersPage() {
       </Card>
 
       {/* Confirm role change dialog */}
-      <AlertDialog open={confirmDialog?.open} onOpenChange={(open) => !open && setConfirmDialog(null)}>
+      <AlertDialog
+        open={confirmDialog?.open}
+        onOpenChange={(open) => !open && setConfirmDialog(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xác nhận thay đổi quyền</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn có chắc muốn thay đổi quyền của <strong>{confirmDialog?.userName}</strong> từ{' '}
-              <Badge className={roleLabels[confirmDialog?.currentRole || 'viewer'].color}>
-                {roleLabels[confirmDialog?.currentRole || 'viewer'].label}
-              </Badge>{' '}
-              sang{' '}
-              <Badge className={roleLabels[confirmDialog?.newRole || 'viewer'].color}>
-                {roleLabels[confirmDialog?.newRole || 'viewer'].label}
+              Bạn có chắc muốn thay đổi quyền của{" "}
+              <strong>{confirmDialog?.userName}</strong> từ{" "}
+              <Badge
+                className={
+                  roleLabels[confirmDialog?.currentRole || "viewer"].color
+                }
+              >
+                {roleLabels[confirmDialog?.currentRole || "viewer"].label}
+              </Badge>{" "}
+              sang{" "}
+              <Badge
+                className={roleLabels[confirmDialog?.newRole || "viewer"].color}
+              >
+                {roleLabels[confirmDialog?.newRole || "viewer"].label}
               </Badge>
               ?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmRoleChange} disabled={updateRole.isPending}>
+            <AlertDialogAction
+              onClick={confirmRoleChange}
+              disabled={updateRole.isPending}
+            >
               {updateRole.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -571,7 +693,9 @@ export default function UsersPage() {
         <TreeMappingDialog
           user={mappingUser}
           open={!!mappingUser}
-          onOpenChange={(open) => { if (!open) setMappingUser(null); }}
+          onOpenChange={(open) => {
+            if (!open) setMappingUser(null);
+          }}
         />
       )}
     </div>

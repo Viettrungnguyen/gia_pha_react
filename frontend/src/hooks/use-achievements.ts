@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAchievements,
   getAchievementsByPerson,
@@ -16,15 +16,21 @@ import {
   createAchievement,
   updateAchievement,
   deleteAchievement,
-} from '@/lib/supabase-data-achievements';
-import type { AchievementCategory, CreateAchievementInput, UpdateAchievementInput } from '@/types';
+} from "@/lib/supabase-data-achievements";
+import type {
+  AchievementCategory,
+  CreateAchievementInput,
+  UpdateAchievementInput,
+} from "@/types";
 
 export const achievementKeys = {
-  all: ['achievements'] as const,
-  lists: () => [...achievementKeys.all, 'list'] as const,
-  list: (category?: AchievementCategory) => [...achievementKeys.lists(), { category }] as const,
-  byPerson: (personId: string) => [...achievementKeys.all, 'person', personId] as const,
-  featured: () => [...achievementKeys.all, 'featured'] as const,
+  all: ["achievements"] as const,
+  lists: () => [...achievementKeys.all, "list"] as const,
+  list: (category?: AchievementCategory) =>
+    [...achievementKeys.lists(), { category }] as const,
+  byPerson: (personId: string) =>
+    [...achievementKeys.all, "person", personId] as const,
+  featured: () => [...achievementKeys.all, "featured"] as const,
 };
 
 export function useAchievements(category?: AchievementCategory) {
@@ -63,8 +69,13 @@ export function useCreateAchievement() {
 export function useUpdateAchievement() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateAchievementInput }) =>
-      updateAchievement(id, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateAchievementInput;
+    }) => updateAchievement(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: achievementKeys.all });
     },

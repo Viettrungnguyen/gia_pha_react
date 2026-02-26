@@ -6,23 +6,39 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import { useFundTransactions, useFundBalance, useScholarships } from '@/hooks/use-fund';
-import { usePeople } from '@/hooks/use-people';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
-import { Button } from '@/components/ui/button';
+import { useState, useMemo } from "react";
 import {
-  BookOpen, Wallet, ArrowDownCircle, ArrowUpCircle,
-  GraduationCap, Award, Printer, Download,
-} from 'lucide-react';
-import { formatVND } from '@/lib/format';
-import type { Person, FundTransaction, Scholarship, ScholarshipStatus, FundBalance } from '@/types';
+  useFundTransactions,
+  useFundBalance,
+  useScholarships,
+} from "@/hooks/use-fund";
+import { usePeople } from "@/hooks/use-people";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import {
+  BookOpen,
+  Wallet,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  GraduationCap,
+  Award,
+  Printer,
+  Download,
+} from "lucide-react";
+import { formatVND } from "@/lib/format";
+import type {
+  Person,
+  FundTransaction,
+  Scholarship,
+  ScholarshipStatus,
+  FundBalance,
+} from "@/types";
 
 function exportFundReport(
   balance: FundBalance | undefined,
@@ -31,35 +47,46 @@ function exportFundReport(
   peopleMap: Map<string, Person>,
 ) {
   const lines: string[] = [];
-  lines.push('BÁO CÁO QUỸ KHUYẾN HỌC - CHI TỘC ĐẶNG ĐÌNH');
-  lines.push(`Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`);
-  lines.push('');
-  lines.push('=== TỔNG QUAN ===');
+  lines.push("BÁO CÁO QUỸ KHUYẾN HỌC - CHI TỘC ĐẶNG ĐÌNH");
+  lines.push(`Ngày xuất: ${new Date().toLocaleDateString("vi-VN")}`);
+  lines.push("");
+  lines.push("=== TỔNG QUAN ===");
   lines.push(`Tổng thu: ${formatVND(balance?.income || 0)}`);
   lines.push(`Tổng chi: ${formatVND(balance?.expense || 0)}`);
   lines.push(`Số dư: ${formatVND(balance?.balance || 0)}`);
-  lines.push('');
-  lines.push('=== HỌC BỔNG & KHEN THƯỞNG ===');
-  lines.push('Họ tên,Loại,Số tiền,Năm học,Trường,Khối/Lớp,Trạng thái');
+  lines.push("");
+  lines.push("=== HỌC BỔNG & KHEN THƯỞNG ===");
+  lines.push("Họ tên,Loại,Số tiền,Năm học,Trường,Khối/Lớp,Trạng thái");
   for (const s of scholarships) {
-    const name = peopleMap.get(s.person_id)?.display_name || 'Không rõ';
-    const type = s.type === 'hoc_bong' ? 'Học bổng' : 'Khen thưởng';
-    const status = s.status === 'paid' ? 'Đã cấp' : s.status === 'approved' ? 'Đã duyệt' : 'Chờ duyệt';
-    lines.push(`"${name}","${type}",${s.amount},"${s.academic_year}","${s.school || ''}","${s.grade_level || ''}","${status}"`);
+    const name = peopleMap.get(s.person_id)?.display_name || "Không rõ";
+    const type = s.type === "hoc_bong" ? "Học bổng" : "Khen thưởng";
+    const status =
+      s.status === "paid"
+        ? "Đã cấp"
+        : s.status === "approved"
+          ? "Đã duyệt"
+          : "Chờ duyệt";
+    lines.push(
+      `"${name}","${type}",${s.amount},"${s.academic_year}","${s.school || ""}","${s.grade_level || ""}","${status}"`,
+    );
   }
-  lines.push('');
-  lines.push('=== LỊCH SỬ GIAO DỊCH ===');
-  lines.push('Ngày,Loại,Người/Mô tả,Số tiền,Năm học');
+  lines.push("");
+  lines.push("=== LỊCH SỬ GIAO DỊCH ===");
+  lines.push("Ngày,Loại,Người/Mô tả,Số tiền,Năm học");
   for (const tx of transactions) {
-    const date = new Date(tx.transaction_date).toLocaleDateString('vi-VN');
-    const type = tx.type === 'income' ? 'Thu' : 'Chi';
-    const desc = tx.donor_name || tx.description || '';
-    lines.push(`"${date}","${type}","${desc}",${tx.amount},"${tx.academic_year || ''}"`);
+    const date = new Date(tx.transaction_date).toLocaleDateString("vi-VN");
+    const type = tx.type === "income" ? "Thu" : "Chi";
+    const desc = tx.donor_name || tx.description || "";
+    lines.push(
+      `"${date}","${type}","${desc}",${tx.amount},"${tx.academic_year || ""}"`,
+    );
   }
 
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], {
+    type: "text/csv;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = `bao-cao-quy-khuyen-hoc-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
@@ -68,15 +95,31 @@ function exportFundReport(
 
 function getStatusBadge(status: ScholarshipStatus) {
   switch (status) {
-    case 'pending': return <Badge variant="outline" className="text-xs">Chờ duyệt</Badge>;
-    case 'approved': return <Badge className="bg-blue-100 text-blue-800 text-xs">Đã duyệt</Badge>;
-    case 'paid': return <Badge className="bg-green-100 text-green-800 text-xs">Đã cấp</Badge>;
-    default: return <Badge variant="outline" className="text-xs">{status}</Badge>;
+    case "pending":
+      return (
+        <Badge variant="outline" className="text-xs">
+          Chờ duyệt
+        </Badge>
+      );
+    case "approved":
+      return (
+        <Badge className="bg-blue-100 text-blue-800 text-xs">Đã duyệt</Badge>
+      );
+    case "paid":
+      return (
+        <Badge className="bg-green-100 text-green-800 text-xs">Đã cấp</Badge>
+      );
+    default:
+      return (
+        <Badge variant="outline" className="text-xs">
+          {status}
+        </Badge>
+      );
   }
 }
 
 export default function FundPage() {
-  const [activeTab, setActiveTab] = useState('scholarships');
+  const [activeTab, setActiveTab] = useState("scholarships");
 
   const { data: balance, isLoading: balanceLoading } = useFundBalance();
   const { data: transactions, isLoading: txLoading } = useFundTransactions();
@@ -90,17 +133,17 @@ export default function FundPage() {
   }, [people]);
 
   const hocBong = useMemo(
-    () => (scholarships || []).filter(s => s.type === 'hoc_bong'),
-    [scholarships]
+    () => (scholarships || []).filter((s) => s.type === "hoc_bong"),
+    [scholarships],
   );
   const khenThuong = useMemo(
-    () => (scholarships || []).filter(s => s.type === 'khen_thuong'),
-    [scholarships]
+    () => (scholarships || []).filter((s) => s.type === "khen_thuong"),
+    [scholarships],
   );
 
   const donations = useMemo(
-    () => (transactions || []).filter(t => t.type === 'income'),
-    [transactions]
+    () => (transactions || []).filter((t) => t.type === "income"),
+    [transactions],
   );
   const isLoading = balanceLoading || txLoading || schLoading;
 
@@ -127,13 +170,22 @@ export default function FundPage() {
             <BookOpen className="h-6 w-6" />
             Quỹ Khuyến học
           </h1>
-          <p className="text-muted-foreground">Quản lý quỹ khuyến học, học bổng và khen thưởng</p>
+          <p className="text-muted-foreground">
+            Quản lý quỹ khuyến học, học bổng và khen thưởng
+          </p>
         </div>
         <div className="flex gap-2 print:hidden">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => exportFundReport(balance, transactions || [], scholarships || [], peopleMap)}
+            onClick={() =>
+              exportFundReport(
+                balance,
+                transactions || [],
+                scholarships || [],
+                peopleMap,
+              )
+            }
           >
             <Download className="h-4 w-4 mr-2" />
             Xuất CSV
@@ -150,28 +202,36 @@ export default function FundPage() {
         <Card>
           <CardContent className="p-4 text-center">
             <Wallet className="h-6 w-6 mx-auto mb-1 text-emerald-600" />
-            <p className="text-lg font-bold text-emerald-600">{formatVND(balance?.balance || 0)}</p>
+            <p className="text-lg font-bold text-emerald-600">
+              {formatVND(balance?.balance || 0)}
+            </p>
             <p className="text-xs text-muted-foreground">Số dư</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <ArrowDownCircle className="h-6 w-6 mx-auto mb-1 text-blue-600" />
-            <p className="text-lg font-bold text-blue-600">{formatVND(balance?.income || 0)}</p>
+            <p className="text-lg font-bold text-blue-600">
+              {formatVND(balance?.income || 0)}
+            </p>
             <p className="text-xs text-muted-foreground">Tổng thu</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <ArrowUpCircle className="h-6 w-6 mx-auto mb-1 text-red-600" />
-            <p className="text-lg font-bold text-red-600">{formatVND(balance?.expense || 0)}</p>
+            <p className="text-lg font-bold text-red-600">
+              {formatVND(balance?.expense || 0)}
+            </p>
             <p className="text-xs text-muted-foreground">Tổng chi</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <GraduationCap className="h-6 w-6 mx-auto mb-1 text-purple-600" />
-            <p className="text-lg font-bold text-purple-600">{(scholarships || []).length}</p>
+            <p className="text-lg font-bold text-purple-600">
+              {(scholarships || []).length}
+            </p>
             <p className="text-xs text-muted-foreground">Suất học bổng</p>
           </CardContent>
         </Card>
@@ -194,24 +254,35 @@ export default function FundPage() {
               Học bổng ({hocBong.length})
             </h3>
             {hocBong.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Chưa có học bổng nào</p>
+              <p className="text-sm text-muted-foreground">
+                Chưa có học bổng nào
+              </p>
             ) : (
               <div className="space-y-2">
-                {hocBong.map(s => {
+                {hocBong.map((s) => {
                   const person = peopleMap.get(s.person_id);
                   return (
                     <Card key={s.id}>
                       <CardContent className="p-3 flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-sm">{person?.display_name || 'Không rõ'}</p>
+                          <p className="font-medium text-sm">
+                            {person?.display_name || "Không rõ"}
+                          </p>
                           <p className="text-xs text-muted-foreground">
-                            {s.school && `${s.school} · `}{s.grade_level && `${s.grade_level} · `}
+                            {s.school && `${s.school} · `}
+                            {s.grade_level && `${s.grade_level} · `}
                             {s.academic_year}
                           </p>
-                          {s.reason && <p className="text-xs text-muted-foreground mt-0.5">{s.reason}</p>}
+                          {s.reason && (
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {s.reason}
+                            </p>
+                          )}
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-sm">{formatVND(s.amount)}</p>
+                          <p className="font-semibold text-sm">
+                            {formatVND(s.amount)}
+                          </p>
                           {getStatusBadge(s.status)}
                         </div>
                       </CardContent>
@@ -231,24 +302,35 @@ export default function FundPage() {
               Khen thưởng ({khenThuong.length})
             </h3>
             {khenThuong.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Chưa có khen thưởng nào</p>
+              <p className="text-sm text-muted-foreground">
+                Chưa có khen thưởng nào
+              </p>
             ) : (
               <div className="space-y-2">
-                {khenThuong.map(s => {
+                {khenThuong.map((s) => {
                   const person = peopleMap.get(s.person_id);
                   return (
                     <Card key={s.id}>
                       <CardContent className="p-3 flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-sm">{person?.display_name || 'Không rõ'}</p>
+                          <p className="font-medium text-sm">
+                            {person?.display_name || "Không rõ"}
+                          </p>
                           <p className="text-xs text-muted-foreground">
-                            {s.school && `${s.school} · `}{s.grade_level && `${s.grade_level} · `}
+                            {s.school && `${s.school} · `}
+                            {s.grade_level && `${s.grade_level} · `}
                             {s.academic_year}
                           </p>
-                          {s.reason && <p className="text-xs text-muted-foreground mt-0.5">{s.reason}</p>}
+                          {s.reason && (
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {s.reason}
+                            </p>
+                          )}
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-sm">{formatVND(s.amount)}</p>
+                          <p className="font-semibold text-sm">
+                            {formatVND(s.amount)}
+                          </p>
                           {getStatusBadge(s.status)}
                         </div>
                       </CardContent>
@@ -262,7 +344,9 @@ export default function FundPage() {
 
         {/* Donations */}
         <TabsContent value="donations" className="mt-4">
-          <h3 className="text-base font-semibold mb-3">Danh sách đóng góp ({donations.length})</h3>
+          <h3 className="text-base font-semibold mb-3">
+            Danh sách đóng góp ({donations.length})
+          </h3>
           {donations.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-muted-foreground">
@@ -271,21 +355,31 @@ export default function FundPage() {
             </Card>
           ) : (
             <div className="space-y-2">
-              {donations.map(tx => {
-                const person = tx.donor_person_id ? peopleMap.get(tx.donor_person_id) : undefined;
+              {donations.map((tx) => {
+                const person = tx.donor_person_id
+                  ? peopleMap.get(tx.donor_person_id)
+                  : undefined;
                 return (
                   <Card key={tx.id}>
                     <CardContent className="p-3 flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-sm">{tx.donor_name || person?.display_name || 'Ẩn danh'}</p>
+                        <p className="font-medium text-sm">
+                          {tx.donor_name || person?.display_name || "Ẩn danh"}
+                        </p>
                         {tx.description && (
-                          <p className="text-xs text-muted-foreground">{tx.description}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {tx.description}
+                          </p>
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-sm text-emerald-600">+{formatVND(tx.amount)}</p>
+                        <p className="font-semibold text-sm text-emerald-600">
+                          +{formatVND(tx.amount)}
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(tx.transaction_date).toLocaleDateString('vi-VN')}
+                          {new Date(tx.transaction_date).toLocaleDateString(
+                            "vi-VN",
+                          )}
                         </p>
                       </div>
                     </CardContent>
@@ -298,7 +392,9 @@ export default function FundPage() {
 
         {/* History */}
         <TabsContent value="history" className="mt-4">
-          <h3 className="text-base font-semibold mb-3">Lịch sử giao dịch ({(transactions || []).length})</h3>
+          <h3 className="text-base font-semibold mb-3">
+            Lịch sử giao dịch ({(transactions || []).length})
+          </h3>
           {!transactions || transactions.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-muted-foreground">
@@ -307,27 +403,34 @@ export default function FundPage() {
             </Card>
           ) : (
             <div className="space-y-2">
-              {transactions.map(tx => (
+              {transactions.map((tx) => (
                 <Card key={tx.id}>
                   <CardContent className="p-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      {tx.type === 'income' ? (
+                      {tx.type === "income" ? (
                         <ArrowDownCircle className="h-5 w-5 text-emerald-500 shrink-0" />
                       ) : (
                         <ArrowUpCircle className="h-5 w-5 text-red-500 shrink-0" />
                       )}
                       <div>
                         <p className="font-medium text-sm">
-                          {tx.donor_name || tx.description || (tx.type === 'income' ? 'Thu' : 'Chi')}
+                          {tx.donor_name ||
+                            tx.description ||
+                            (tx.type === "income" ? "Thu" : "Chi")}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(tx.transaction_date).toLocaleDateString('vi-VN')}
+                          {new Date(tx.transaction_date).toLocaleDateString(
+                            "vi-VN",
+                          )}
                           {tx.academic_year && ` · ${tx.academic_year}`}
                         </p>
                       </div>
                     </div>
-                    <p className={`font-semibold text-sm ${tx.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
-                      {tx.type === 'income' ? '+' : '-'}{formatVND(tx.amount)}
+                    <p
+                      className={`font-semibold text-sm ${tx.type === "income" ? "text-emerald-600" : "text-red-600"}`}
+                    >
+                      {tx.type === "income" ? "+" : "-"}
+                      {formatVND(tx.amount)}
                     </p>
                   </CardContent>
                 </Card>

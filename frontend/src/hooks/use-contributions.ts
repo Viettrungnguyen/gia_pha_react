@@ -6,25 +6,27 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getContributions,
   getContribution,
   createContribution,
   reviewContribution,
   getContributionsByPerson,
-} from '@/lib/supabase-data';
-import type { Contribution, ContributionStatus } from '@/types';
+} from "@/lib/supabase-data";
+import type { Contribution, ContributionStatus } from "@/types";
 
 export const contributionKeys = {
-  all: ['contributions'] as const,
-  lists: () => [...contributionKeys.all, 'list'] as const,
-  list: (status?: ContributionStatus) => [...contributionKeys.lists(), { status }] as const,
-  details: () => [...contributionKeys.all, 'detail'] as const,
+  all: ["contributions"] as const,
+  lists: () => [...contributionKeys.all, "list"] as const,
+  list: (status?: ContributionStatus) =>
+    [...contributionKeys.lists(), { status }] as const,
+  details: () => [...contributionKeys.all, "detail"] as const,
   detail: (id: string) => [...contributionKeys.details(), id] as const,
-  byPerson: (personId: string) => [...contributionKeys.all, 'person', personId] as const,
+  byPerson: (personId: string) =>
+    [...contributionKeys.all, "person", personId] as const,
 };
 
 export function useContributions(status?: ContributionStatus) {
@@ -57,7 +59,7 @@ export function useCreateContribution() {
     mutationFn: (input: {
       author_id: string;
       target_person: string;
-      change_type: Contribution['change_type'];
+      change_type: Contribution["change_type"];
       changes: Record<string, unknown>;
       reason?: string;
     }) => createContribution(input),
@@ -78,7 +80,7 @@ export function useReviewContribution() {
       reviewNotes,
     }: {
       id: string;
-      status: 'approved' | 'rejected';
+      status: "approved" | "rejected";
       reviewerId: string;
       reviewNotes?: string;
     }) => reviewContribution(id, status, reviewerId, reviewNotes),
@@ -86,8 +88,8 @@ export function useReviewContribution() {
       queryClient.invalidateQueries({ queryKey: contributionKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: contributionKeys.lists() });
       // If approved, person data was updated — invalidate people queries
-      if (status === 'approved') {
-        queryClient.invalidateQueries({ queryKey: ['people'] });
+      if (status === "approved") {
+        queryClient.invalidateQueries({ queryKey: ["people"] });
       }
     },
   });

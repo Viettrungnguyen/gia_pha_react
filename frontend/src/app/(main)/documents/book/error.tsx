@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { RouteError } from '@/components/shared/route-error';
+import { RouteError } from "@/components/shared/route-error";
 
 export default function BookError({
   error,
@@ -17,5 +17,7 @@ export default function BookError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <RouteError error={error} reset={reset} title="Lỗi tải gia phả sách" />;
+  return (
+    <RouteError error={error} reset={reset} title="Lỗi tải gia phả sách" />
+  );
 }

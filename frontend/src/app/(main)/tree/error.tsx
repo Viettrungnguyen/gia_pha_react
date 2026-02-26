@@ -6,13 +6,13 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, RefreshCw, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 export default function TreeError({
   error,
@@ -22,7 +22,7 @@ export default function TreeError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('Tree page error:', error);
+    console.error("Tree page error:", error);
   }, [error]);
 
   return (

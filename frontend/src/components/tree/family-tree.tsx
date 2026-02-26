@@ -6,23 +6,23 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useMemo, useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useTreeData } from '@/hooks/use-families';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { useMemo, useState, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useTreeData } from "@/hooks/use-families";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   ZoomIn,
   ZoomOut,
@@ -38,17 +38,17 @@ import {
   Search,
   X,
   GitBranch,
-} from 'lucide-react';
-import type { Person } from '@/types';
-import type { TreeData } from '@/lib/supabase-data';
-import Link from 'next/link';
+} from "lucide-react";
+import type { Person } from "@/types";
+import type { TreeData } from "@/lib/supabase-data";
+import Link from "next/link";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Constants
 // ═══════════════════════════════════════════════════════════════════════════
 
 const NODE_WIDTH = 120;
-const NODE_HEIGHT = 80;
+const NODE_HEIGHT = 90;
 const LEVEL_HEIGHT = 140;
 const SIBLING_GAP = 20;
 const MINIMAP_WIDTH = 160;
@@ -58,7 +58,7 @@ const MINIMAP_HEIGHT = 100;
 // Types
 // ═══════════════════════════════════════════════════════════════════════════
 
-type ViewMode = 'all' | 'ancestors' | 'descendants';
+type ViewMode = "all" | "ancestors" | "descendants";
 
 interface TreeNodeData {
   person: Person;
@@ -75,7 +75,7 @@ interface TreeConnectionData {
   y1: number;
   x2: number;
   y2: number;
-  type: 'parent-child' | 'couple';
+  type: "parent-child" | "couple";
   isVisible: boolean;
 }
 
@@ -90,18 +90,24 @@ interface TreeNodeProps {
   isSelected: boolean;
 }
 
-function TreeNode({ node, onSelect, onToggleCollapse, isSelected }: TreeNodeProps) {
+function TreeNode({
+  node,
+  onSelect,
+  onToggleCollapse,
+  isSelected,
+}: TreeNodeProps) {
   const { person, x, y, isCollapsed, hasChildren } = node;
-  
+
   const initials = person.display_name
-    .split(' ')
+    .split(" ")
     .map((n) => n[0])
     .slice(-2)
-    .join('')
+    .join("")
     .toUpperCase();
 
-  const genderColor = person.gender === 1 ? 'border-blue-400' : 'border-pink-400';
-  const selectedRing = isSelected ? 'ring-2 ring-primary ring-offset-2' : '';
+  const genderColor =
+    person.gender === 1 ? "border-blue-400" : "border-pink-400";
+  const selectedRing = isSelected ? "ring-2 ring-primary ring-offset-2" : "";
 
   return (
     <motion.g
@@ -112,7 +118,7 @@ function TreeNode({ node, onSelect, onToggleCollapse, isSelected }: TreeNodeProp
     >
       <foreignObject x={x} y={y} width={NODE_WIDTH} height={NODE_HEIGHT}>
         <div
-          className={`h-full bg-card border-2 ${genderColor} ${selectedRing} rounded-lg shadow-sm cursor-pointer hover:shadow-md transition-all p-2 flex flex-col items-center justify-center relative`}
+          className={`h-full bg-card border-2 ${genderColor} ${selectedRing} rounded-lg shadow-sm cursor-pointer hover:shadow-md transition-all p-2 flex flex-col items-center justify-start relative`}
           onClick={() => onSelect(person)}
         >
           <Avatar className="h-8 w-8 mb-1">
@@ -127,7 +133,7 @@ function TreeNode({ node, onSelect, onToggleCollapse, isSelected }: TreeNodeProp
           {!person.is_living && (
             <span className="text-[10px] text-muted-foreground">†</span>
           )}
-          
+
           {/* Collapse/Expand button */}
           {hasChildren && (
             <button
@@ -161,7 +167,7 @@ interface TreeConnectionProps {
 function TreeConnection({ connection }: TreeConnectionProps) {
   const { x1, y1, x2, y2, type } = connection;
 
-  if (type === 'couple') {
+  if (type === "couple") {
     return (
       <motion.line
         initial={{ pathLength: 0 }}
@@ -206,7 +212,13 @@ interface MinimapProps {
   onViewportClick: (x: number, y: number) => void;
 }
 
-function Minimap({ nodes, viewBox, treeWidth, treeHeight, onViewportClick }: MinimapProps) {
+function Minimap({
+  nodes,
+  viewBox,
+  treeWidth,
+  treeHeight,
+  onViewportClick,
+}: MinimapProps) {
   const scaleX = MINIMAP_WIDTH / treeWidth;
   const scaleY = MINIMAP_HEIGHT / treeHeight;
   const scale = Math.min(scaleX, scaleY) * 0.9;
@@ -218,7 +230,7 @@ function Minimap({ nodes, viewBox, treeWidth, treeHeight, onViewportClick }: Min
     onViewportClick(x, y);
   };
 
-  const visibleNodes = nodes.filter(n => n.isVisible);
+  const visibleNodes = nodes.filter((n) => n.isVisible);
 
   return (
     <div className="absolute bottom-4 right-4 bg-background/90 border rounded-lg p-2 shadow-lg">
@@ -236,10 +248,12 @@ function Minimap({ nodes, viewBox, treeWidth, treeHeight, onViewportClick }: Min
               cx={node.x + NODE_WIDTH / 2}
               cy={node.y + NODE_HEIGHT / 2}
               r={4 / scale}
-              className={node.person.gender === 1 ? 'fill-blue-400' : 'fill-pink-400'}
+              className={
+                node.person.gender === 1 ? "fill-blue-400" : "fill-pink-400"
+              }
             />
           ))}
-          
+
           {/* Viewport rectangle */}
           <rect
             x={viewBox.x}
@@ -268,7 +282,7 @@ function buildTreeLayout(
   collapsedNodes: Set<string>,
   viewMode: ViewMode,
   focusPersonId: string | null,
-  filterRootId: string | null = null
+  filterRootId: string | null = null,
 ) {
   const { people, families, children } = data;
 
@@ -279,11 +293,13 @@ function buildTreeLayout(
 
   for (const family of families) {
     if (family.father_id) {
-      if (!fatherToFamilies.has(family.father_id)) fatherToFamilies.set(family.father_id, []);
+      if (!fatherToFamilies.has(family.father_id))
+        fatherToFamilies.set(family.father_id, []);
       fatherToFamilies.get(family.father_id)!.push(family);
     }
     if (family.mother_id) {
-      if (!motherToFamilies.has(family.mother_id)) motherToFamilies.set(family.mother_id, []);
+      if (!motherToFamilies.has(family.mother_id))
+        motherToFamilies.set(family.mother_id, []);
       motherToFamilies.get(family.mother_id)!.push(family);
     }
   }
@@ -308,8 +324,10 @@ function buildTreeLayout(
           ...(motherToFamilies.get(personId) || []),
         ];
         for (const fam of fams) {
-          if (fam.father_id && fam.father_id !== personId) visible.add(fam.father_id);
-          if (fam.mother_id && fam.mother_id !== personId) visible.add(fam.mother_id);
+          if (fam.father_id && fam.father_id !== personId)
+            visible.add(fam.father_id);
+          if (fam.mother_id && fam.mother_id !== personId)
+            visible.add(fam.mother_id);
           children
             .filter((c) => c.family_id === fam.id)
             .forEach((c) => addWithDescendants(c.person_id));
@@ -319,7 +337,7 @@ function buildTreeLayout(
       return visible;
     }
 
-    if (viewMode === 'all') {
+    if (viewMode === "all") {
       people.forEach((p) => visible.add(p.id));
       const hideDescendants = (personId: string) => {
         const fams = fatherToFamilies.get(personId) || [];
@@ -333,7 +351,7 @@ function buildTreeLayout(
         }
       };
       collapsedNodes.forEach((nodeId) => hideDescendants(nodeId));
-    } else if (viewMode === 'ancestors' && focusPersonId) {
+    } else if (viewMode === "ancestors" && focusPersonId) {
       const addAncestors = (personId: string) => {
         visible.add(personId);
         const fam = childToFamily.get(personId);
@@ -341,7 +359,7 @@ function buildTreeLayout(
         if (fam?.mother_id) addAncestors(fam.mother_id);
       };
       addAncestors(focusPersonId);
-    } else if (viewMode === 'descendants' && focusPersonId) {
+    } else if (viewMode === "descendants" && focusPersonId) {
       const addDescendants = (personId: string) => {
         if (visible.has(personId)) return;
         visible.add(personId);
@@ -350,9 +368,13 @@ function buildTreeLayout(
           ...(motherToFamilies.get(personId) || []),
         ];
         for (const fam of fams) {
-          if (fam.father_id && fam.father_id !== personId) visible.add(fam.father_id);
-          if (fam.mother_id && fam.mother_id !== personId) visible.add(fam.mother_id);
-          children.filter((c) => c.family_id === fam.id).forEach((c) => addDescendants(c.person_id));
+          if (fam.father_id && fam.father_id !== personId)
+            visible.add(fam.father_id);
+          if (fam.mother_id && fam.mother_id !== personId)
+            visible.add(fam.mother_id);
+          children
+            .filter((c) => c.family_id === fam.id)
+            .forEach((c) => addDescendants(c.person_id));
         }
       };
       addDescendants(focusPersonId);
@@ -378,7 +400,9 @@ function buildTreeLayout(
       children
         .filter((c) => c.family_id === fam.id && visibleIds.has(c.person_id))
         .sort((a, b) => a.sort_order - b.sort_order)
-        .forEach((c) => { if (!result.includes(c.person_id)) result.push(c.person_id); });
+        .forEach((c) => {
+          if (!result.includes(c.person_id)) result.push(c.person_id);
+        });
     }
     return result;
   };
@@ -417,11 +441,15 @@ function buildTreeLayout(
   const computeSubtreeWidth = (personId: string): number => {
     if (subtreeWidths.has(personId)) return subtreeWidths.get(personId)!;
     const wife = getVisibleWife(personId);
-    const visChildren = collapsedNodes.has(personId) ? [] : getVisibleChildrenAsFather(personId);
+    const visChildren = collapsedNodes.has(personId)
+      ? []
+      : getVisibleChildrenAsFather(personId);
     const coupleWidth = NODE_WIDTH + (wife ? COUPLE_GAP + NODE_WIDTH : 0);
-    const childrenWidth = visChildren.length > 0
-      ? visChildren.reduce((s, c) => s + computeSubtreeWidth(c), 0) + (visChildren.length - 1) * SIBLING_GAP
-      : 0;
+    const childrenWidth =
+      visChildren.length > 0
+        ? visChildren.reduce((s, c) => s + computeSubtreeWidth(c), 0) +
+          (visChildren.length - 1) * SIBLING_GAP
+        : 0;
     const result = Math.max(coupleWidth, childrenWidth);
     subtreeWidths.set(personId, result);
     return result;
@@ -433,7 +461,9 @@ function buildTreeLayout(
   const assignPositions = (personId: string, startX: number) => {
     const sw = subtreeWidths.get(personId) || NODE_WIDTH;
     const wife = getVisibleWife(personId);
-    const visChildren = collapsedNodes.has(personId) ? [] : getVisibleChildrenAsFather(personId);
+    const visChildren = collapsedNodes.has(personId)
+      ? []
+      : getVisibleChildrenAsFather(personId);
     const coupleWidth = NODE_WIDTH + (wife ? COUPLE_GAP + NODE_WIDTH : 0);
     const centerX = startX + sw / 2;
 
@@ -444,8 +474,12 @@ function buildTreeLayout(
 
     // Children spread centered under couple
     if (visChildren.length > 0) {
-      const totalChildW = visChildren.reduce((s, c) => s + (subtreeWidths.get(c) || NODE_WIDTH), 0)
-        + (visChildren.length - 1) * SIBLING_GAP;
+      const totalChildW =
+        visChildren.reduce(
+          (s, c) => s + (subtreeWidths.get(c) || NODE_WIDTH),
+          0,
+        ) +
+        (visChildren.length - 1) * SIBLING_GAP;
       let childX = centerX - totalChildW / 2;
       for (const child of visChildren) {
         assignPositions(child, childX);
@@ -476,7 +510,9 @@ function buildTreeLayout(
 
   // Build connections
   const connections: TreeConnectionData[] = [];
-  const personPos = new Map(nodes.map((n) => [n.person.id, { x: n.x, y: n.y }]));
+  const personPos = new Map(
+    nodes.map((n) => [n.person.id, { x: n.x, y: n.y }]),
+  );
 
   for (const family of families) {
     const fatherPos = family.father_id ? personPos.get(family.father_id) : null;
@@ -491,14 +527,16 @@ function buildTreeLayout(
         y1: fatherPos.y + NODE_HEIGHT / 2,
         x2: motherPos.x,
         y2: motherPos.y + NODE_HEIGHT / 2,
-        type: 'couple',
+        type: "couple",
         isVisible: true,
       });
     }
 
     const parentIsCollapsed =
       (family.father_id && collapsedNodes.has(family.father_id)) ||
-      (!family.father_id && family.mother_id && collapsedNodes.has(family.mother_id));
+      (!family.father_id &&
+        family.mother_id &&
+        collapsedNodes.has(family.mother_id));
     if (parentIsCollapsed) continue;
 
     const parentPos = fatherPos ?? motherPos!;
@@ -507,30 +545,37 @@ function buildTreeLayout(
         ? (fatherPos.x + NODE_WIDTH + motherPos.x) / 2
         : parentPos.x + NODE_WIDTH / 2;
 
-    children.filter((c) => c.family_id === family.id).forEach((child) => {
-      const childPos = personPos.get(child.person_id);
-      if (childPos) {
-        connections.push({
-          id: `child-${family.id}-${child.person_id}`,
-          x1: familyCenterX,
-          y1: parentPos.y + NODE_HEIGHT,
-          x2: childPos.x + NODE_WIDTH / 2,
-          y2: childPos.y,
-          type: 'parent-child',
-          isVisible: true,
-        });
-      }
-    });
+    children
+      .filter((c) => c.family_id === family.id)
+      .forEach((child) => {
+        const childPos = personPos.get(child.person_id);
+        if (childPos) {
+          connections.push({
+            id: `child-${family.id}-${child.person_id}`,
+            x1: familyCenterX,
+            y1: parentPos.y + NODE_HEIGHT,
+            x2: childPos.x + NODE_WIDTH / 2,
+            y2: childPos.y,
+            type: "parent-child",
+            isVisible: true,
+          });
+        }
+      });
   }
 
   // Bounds
-  let minX = Infinity, maxX = -Infinity, maxY = 0;
+  let minX = Infinity,
+    maxX = -Infinity,
+    maxY = 0;
   for (const n of nodes) {
     minX = Math.min(minX, n.x);
     maxX = Math.max(maxX, n.x + NODE_WIDTH);
     maxY = Math.max(maxY, n.y + NODE_HEIGHT);
   }
-  if (!isFinite(minX)) { minX = 0; maxX = 0; }
+  if (!isFinite(minX)) {
+    minX = 0;
+    maxX = 0;
+  }
 
   return {
     nodes,
@@ -550,42 +595,49 @@ export function FamilyTree() {
 
   // State
   const [scale, setScale] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 768 ? 0.7 : 1
+    typeof window !== "undefined" && window.innerWidth < 768 ? 0.7 : 1,
   );
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
   const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(new Set());
-  const [viewMode, setViewMode] = useState<ViewMode>('all');
+  const [viewMode, setViewMode] = useState<ViewMode>("all");
   const [showMinimap, setShowMinimap] = useState(true);
   // Lazy init from ?root= URL param (component is ssr:false so window is always available here)
   const [filterRootId, setFilterRootId] = useState<string | null>(() =>
-    typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('root')
-      : null
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("root")
+      : null,
   );
-  const [filterSearch, setFilterSearch] = useState('');
+  const [filterSearch, setFilterSearch] = useState("");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
 
   const handleSetFilterRoot = useCallback((person: Person | null) => {
     setFilterRootId(person?.id ?? null);
-    setFilterSearch('');
+    setFilterSearch("");
     setFilterDropdownOpen(false);
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (person) params.set('root', person.id);
-      else params.delete('root');
-      window.history.replaceState(null, '', params.toString() ? `?${params.toString()}` : window.location.pathname);
+      if (person) params.set("root", person.id);
+      else params.delete("root");
+      window.history.replaceState(
+        null,
+        "",
+        params.toString() ? `?${params.toString()}` : window.location.pathname,
+      );
     }
   }, []);
 
   const filterRootPerson = filterRootId
-    ? data?.people.find((p) => p.id === filterRootId) ?? null
+    ? (data?.people.find((p) => p.id === filterRootId) ?? null)
     : null;
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const [containerSize, setContainerSize] = useState({ width: 800, height: 600 });
+  const [containerSize, setContainerSize] = useState({
+    width: 800,
+    height: 600,
+  });
 
   // Track container size via ResizeObserver (avoids reading refs during render)
   const containerCallbackRef = useCallback((node: HTMLDivElement | null) => {
@@ -594,7 +646,10 @@ export function FamilyTree() {
       setContainerSize({ width: node.clientWidth, height: node.clientHeight });
       const observer = new ResizeObserver((entries) => {
         for (const entry of entries) {
-          setContainerSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+          setContainerSize({
+            width: entry.contentRect.width,
+            height: entry.contentRect.height,
+          });
         }
       });
       observer.observe(node);
@@ -605,7 +660,13 @@ export function FamilyTree() {
   // Layout
   const layout = useMemo(() => {
     if (!data || data.people.length === 0) return null;
-    return buildTreeLayout(data, collapsedNodes, viewMode, selectedPerson?.id || null, filterRootId);
+    return buildTreeLayout(
+      data,
+      collapsedNodes,
+      viewMode,
+      selectedPerson?.id || null,
+      filterRootId,
+    );
   }, [data, collapsedNodes, viewMode, selectedPerson?.id, filterRootId]);
 
   // Handlers
@@ -693,7 +754,7 @@ export function FamilyTree() {
   // View mode change
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
-    if (mode !== 'all' && !selectedPerson && data?.people.length) {
+    if (mode !== "all" && !selectedPerson && data?.people.length) {
       setSelectedPerson(data.people[0]);
     }
   };
@@ -715,7 +776,9 @@ export function FamilyTree() {
     return (
       <Card className="border-destructive">
         <CardContent className="py-12 text-center">
-          <p className="text-destructive">Lỗi khi tải dữ liệu: {error.message}</p>
+          <p className="text-destructive">
+            Lỗi khi tải dữ liệu: {error.message}
+          </p>
         </CardContent>
       </Card>
     );
@@ -751,8 +814,12 @@ export function FamilyTree() {
 
         {filterRootPerson ? (
           <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-md px-3 py-1">
-            <span className="text-sm font-medium">{filterRootPerson.display_name}</span>
-            <span className="text-xs text-muted-foreground">Đời {filterRootPerson.generation}</span>
+            <span className="text-sm font-medium">
+              {filterRootPerson.display_name}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Đời {filterRootPerson.generation}
+            </span>
             <button
               onClick={() => handleSetFilterRoot(null)}
               className="ml-1 text-muted-foreground hover:text-foreground"
@@ -772,17 +839,24 @@ export function FamilyTree() {
                   setFilterSearch(e.target.value);
                   setFilterDropdownOpen(e.target.value.length >= 2);
                 }}
-                onFocus={() => filterSearch.length >= 2 && setFilterDropdownOpen(true)}
-                onBlur={() => setTimeout(() => setFilterDropdownOpen(false), 200)}
+                onFocus={() =>
+                  filterSearch.length >= 2 && setFilterDropdownOpen(true)
+                }
+                onBlur={() =>
+                  setTimeout(() => setFilterDropdownOpen(false), 200)
+                }
                 className="pl-8 pr-3 py-1 text-sm border rounded-md bg-background w-48 focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
             {filterDropdownOpen && data?.people && (
               <div className="absolute z-50 top-full mt-1 bg-background border rounded-md shadow-lg w-64 max-h-48 overflow-y-auto">
                 {data.people
-                  .filter((p) =>
-                    filterSearch.length >= 2 &&
-                    p.display_name.toLowerCase().includes(filterSearch.toLowerCase())
+                  .filter(
+                    (p) =>
+                      filterSearch.length >= 2 &&
+                      p.display_name
+                        .toLowerCase()
+                        .includes(filterSearch.toLowerCase()),
                   )
                   .slice(0, 10)
                   .map((person) => (
@@ -793,14 +867,20 @@ export function FamilyTree() {
                     >
                       <div
                         className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${
-                          person.gender === 1 ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'
+                          person.gender === 1
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-pink-100 text-pink-700"
                         }`}
                       >
                         {person.display_name.slice(-1)}
                       </div>
                       <div>
-                        <p className="text-xs font-medium">{person.display_name}</p>
-                        <p className="text-[10px] text-muted-foreground">Đời {person.generation}</p>
+                        <p className="text-xs font-medium">
+                          {person.display_name}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">
+                          Đời {person.generation}
+                        </p>
                       </div>
                     </button>
                   ))}
@@ -811,11 +891,14 @@ export function FamilyTree() {
 
         {filterRootPerson && (
           <span className="text-xs text-muted-foreground ml-auto">
-            Nhánh {filterRootPerson.display_name} · Đời {filterRootPerson.generation}
+            Nhánh {filterRootPerson.display_name} · Đời{" "}
+            {filterRootPerson.generation}
           </span>
         )}
         {!filterRootPerson && (
-          <span className="text-xs text-muted-foreground ml-auto">Đang xem: Toàn bộ gia phả</span>
+          <span className="text-xs text-muted-foreground ml-auto">
+            Đang xem: Toàn bộ gia phả
+          </span>
         )}
       </div>
 
@@ -823,20 +906,40 @@ export function FamilyTree() {
       <div className="flex flex-wrap items-center gap-2">
         {/* Zoom controls */}
         <div className="flex items-center gap-1 border rounded-lg p-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleZoomOut}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={handleZoomOut}
+          >
             <ZoomOut className="h-4 w-4" />
           </Button>
-          <span className="text-sm w-12 text-center">{Math.round(scale * 100)}%</span>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleZoomIn}>
+          <span className="text-sm w-12 text-center">
+            {Math.round(scale * 100)}%
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={handleZoomIn}
+          >
             <ZoomIn className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleReset}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={handleReset}
+          >
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
 
         {/* View mode filter */}
-        <Select value={viewMode} onValueChange={(v) => handleViewModeChange(v as ViewMode)}>
+        <Select
+          value={viewMode}
+          onValueChange={(v) => handleViewModeChange(v as ViewMode)}
+        >
           <SelectTrigger className="w-40">
             <SelectValue />
           </SelectTrigger>
@@ -864,7 +967,7 @@ export function FamilyTree() {
 
         {/* Toggle minimap */}
         <Button
-          variant={showMinimap ? 'secondary' : 'ghost'}
+          variant={showMinimap ? "secondary" : "ghost"}
           size="sm"
           onClick={() => setShowMinimap(!showMinimap)}
           className="hidden md:flex"
@@ -881,16 +984,13 @@ export function FamilyTree() {
       </div>
 
       {/* View mode info */}
-      {viewMode !== 'all' && selectedPerson && (
+      {viewMode !== "all" && selectedPerson && (
         <div className="flex items-center gap-2">
           <Badge variant="secondary">
-            {viewMode === 'ancestors' ? 'Tổ tiên của' : 'Con cháu của'}: {selectedPerson.display_name}
+            {viewMode === "ancestors" ? "Tổ tiên của" : "Con cháu của"}:{" "}
+            {selectedPerson.display_name}
           </Badge>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setViewMode('all')}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setViewMode("all")}>
             Xem tất cả
           </Button>
         </div>
@@ -900,7 +1000,7 @@ export function FamilyTree() {
       <div
         ref={containerCallbackRef}
         className="border rounded-lg bg-muted/30 overflow-hidden relative select-none"
-        style={{ height: '60vh', cursor: isPanning ? 'grabbing' : 'grab' }}
+        style={{ height: "60vh", cursor: isPanning ? "grabbing" : "grab" }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -913,7 +1013,7 @@ export function FamilyTree() {
         <svg
           width="100%"
           height="100%"
-          style={{ minWidth: '100%', minHeight: '100%' }}
+          style={{ minWidth: "100%", minHeight: "100%" }}
         >
           <g transform={`translate(${pan.x}, ${pan.y}) scale(${scale})`}>
             <g transform={`translate(${layout.offsetX}, 0)`}>
@@ -970,21 +1070,23 @@ export function FamilyTree() {
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-semibold">{selectedPerson.display_name}</h3>
+                    <h3 className="font-semibold">
+                      {selectedPerson.display_name}
+                    </h3>
                     <p className="text-sm text-muted-foreground">
                       Đời {selectedPerson.generation}
                       {selectedPerson.chi && ` • Chi ${selectedPerson.chi}`}
-                      {!selectedPerson.is_living && ' • Đã mất'}
+                      {!selectedPerson.is_living && " • Đã mất"}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {viewMode === 'all' && (
+                  {viewMode === "all" && (
                     <>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleViewModeChange('ancestors')}
+                        onClick={() => handleViewModeChange("ancestors")}
                       >
                         <ArrowUpFromLine className="h-4 w-4 mr-1" />
                         <span className="hidden sm:inline">Tổ tiên</span>
@@ -992,7 +1094,7 @@ export function FamilyTree() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleViewModeChange('descendants')}
+                        onClick={() => handleViewModeChange("descendants")}
                       >
                         <ArrowDownFromLine className="h-4 w-4 mr-1" />
                         <span className="hidden sm:inline">Con cháu</span>

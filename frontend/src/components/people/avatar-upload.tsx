@@ -6,39 +6,46 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useRef, useState } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, Loader2, User } from 'lucide-react';
-import { uploadFile } from '@/lib/supabase-storage';
-import { useUpdatePerson } from '@/hooks/use-people';
-import { toast } from 'sonner';
-import type { Person } from '@/types';
+import { useRef, useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Camera, Loader2, User } from "lucide-react";
+import { uploadFile } from "@/lib/supabase-storage";
+import { useUpdatePerson } from "@/hooks/use-people";
+import { toast } from "sonner";
+import type { Person } from "@/types";
 
 interface AvatarUploadProps {
   person: Person;
   canEdit: boolean;
-  size?: 'sm' | 'lg';
+  size?: "sm" | "lg";
 }
 
-export function AvatarUpload({ person, canEdit, size = 'lg' }: AvatarUploadProps) {
+export function AvatarUpload({
+  person,
+  canEdit,
+  size = "lg",
+}: AvatarUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const updateMutation = useUpdatePerson();
 
-  const sizeClass = size === 'lg' ? 'h-24 w-24' : 'h-14 w-14';
-  const iconSize = size === 'lg' ? 'h-10 w-10' : 'h-6 w-6';
-  const textSize = size === 'lg' ? 'text-2xl' : 'text-base';
+  const sizeClass = size === "lg" ? "h-24 w-24" : "h-14 w-14";
+  const iconSize = size === "lg" ? "h-10 w-10" : "h-6 w-6";
+  const textSize = size === "lg" ? "text-2xl" : "text-base";
 
   const initials = person.display_name
-    .split(' ')
+    .split(" ")
     .map((n) => n[0])
     .slice(-2)
-    .join('')
+    .join("")
     .toUpperCase();
 
-  const genderColor = person.gender === 1 ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800';
+  const genderColor =
+    person.gender === 1
+      ? "bg-blue-100 text-blue-800"
+      : "bg-pink-100 text-pink-800";
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,13 +54,16 @@ export function AvatarUpload({ person, canEdit, size = 'lg' }: AvatarUploadProps
     setIsUploading(true);
     try {
       const url = await uploadFile(file, person.id);
-      await updateMutation.mutateAsync({ id: person.id, input: { avatar_url: url } });
-      toast.success('Đã cập nhật ảnh đại diện');
+      await updateMutation.mutateAsync({
+        id: person.id,
+        input: { avatar_url: url },
+      });
+      toast.success("Đã cập nhật ảnh đại diện");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi khi tải ảnh lên');
+      toast.error(err instanceof Error ? err.message : "Lỗi khi tải ảnh lên");
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 

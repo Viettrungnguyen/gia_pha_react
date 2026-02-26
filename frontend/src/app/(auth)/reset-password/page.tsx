@@ -6,28 +6,36 @@
  * @updated 2026-02-25
  */
 
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { supabase } from '@/lib/supabase';
-import { toast } from 'sonner';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     // Listen for PASSWORD_RECOVERY event from Supabase reset link
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
         setIsReady(true);
       }
     });
@@ -46,12 +54,12 @@ export default function ResetPasswordPage() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error('Mật khẩu không khớp');
+      toast.error("Mật khẩu không khớp");
       return;
     }
 
     if (password.length < 6) {
-      toast.error('Mật khẩu phải có ít nhất 6 ký tự');
+      toast.error("Mật khẩu phải có ít nhất 6 ký tự");
       return;
     }
 
@@ -60,10 +68,11 @@ export default function ResetPasswordPage() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      toast.success('Đặt lại mật khẩu thành công!');
-      router.push('/');
+      toast.success("Đặt lại mật khẩu thành công!");
+      router.push("/");
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Đặt lại mật khẩu thất bại';
+      const message =
+        error instanceof Error ? error.message : "Đặt lại mật khẩu thất bại";
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -119,7 +128,7 @@ export default function ResetPasswordPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}
+              {isLoading ? "Đang cập nhật..." : "Đặt lại mật khẩu"}
             </Button>
           </form>
         </CardContent>

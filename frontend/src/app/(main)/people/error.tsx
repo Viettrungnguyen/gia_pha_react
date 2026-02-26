@@ -6,13 +6,13 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, RefreshCw, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 export default function PeopleError({
   error,
@@ -22,7 +22,7 @@ export default function PeopleError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('People page error:', error);
+    console.error("People page error:", error);
   }, [error]);
 
   return (
@@ -36,7 +36,8 @@ export default function PeopleError({
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">
-            Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại hoặc quay về trang chủ.
+            Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại hoặc quay về trang
+            chủ.
           </p>
           {error.message && (
             <pre className="text-xs bg-muted p-2 rounded overflow-auto max-h-32">

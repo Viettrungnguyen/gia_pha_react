@@ -6,9 +6,9 @@
  * @updated 2026-02-25
  */
 
-import type { TreeData } from './supabase-data';
-import type { Person } from '@/types';
-import { getZodiacYear } from '@/types';
+import type { TreeData } from "./supabase-data";
+import type { Person } from "@/types";
+import { getZodiacYear } from "@/types";
 
 export interface BookPerson {
   person: Person;
@@ -48,8 +48,12 @@ export function generateBookData(data: TreeData): BookChapter[] {
 
   for (const family of data.families) {
     const childIds = childrenByFamily.get(family.id) || [];
-    const father = family.father_id ? peopleMap.get(family.father_id) : undefined;
-    const mother = family.mother_id ? peopleMap.get(family.mother_id) : undefined;
+    const father = family.father_id
+      ? peopleMap.get(family.father_id)
+      : undefined;
+    const mother = family.mother_id
+      ? peopleMap.get(family.mother_id)
+      : undefined;
     for (const childId of childIds) {
       parentMap.set(childId, { father, mother });
     }
@@ -75,10 +79,12 @@ export function generateBookData(data: TreeData): BookChapter[] {
   // Build children lookup: person_id -> children Person[]
   const childrenMap = new Map<string, Person[]>();
   for (const family of data.families) {
-    const parentIds = [family.father_id, family.mother_id].filter(Boolean) as string[];
+    const parentIds = [family.father_id, family.mother_id].filter(
+      Boolean,
+    ) as string[];
     const childIds = childrenByFamily.get(family.id) || [];
     const childPeople = childIds
-      .map(id => peopleMap.get(id))
+      .map((id) => peopleMap.get(id))
       .filter((p): p is Person => !!p)
       .sort((a, b) => (a.birth_year || 9999) - (b.birth_year || 9999));
 
@@ -114,20 +120,26 @@ export function generateBookData(data: TreeData): BookChapter[] {
       chiMap.set(chi, list);
     }
 
-    const chiKeys = Array.from(chiMap.keys()).sort((a, b) => (a ?? 999) - (b ?? 999));
-    const branches: BookBranch[] = chiKeys.map(chi => {
+    const chiKeys = Array.from(chiMap.keys()).sort(
+      (a, b) => (a ?? 999) - (b ?? 999),
+    );
+    const branches: BookBranch[] = chiKeys.map((chi) => {
       const branchPeople = chiMap.get(chi) || [];
-      branchPeople.sort((a, b) => (a.birth_year || 9999) - (b.birth_year || 9999));
+      branchPeople.sort(
+        (a, b) => (a.birth_year || 9999) - (b.birth_year || 9999),
+      );
 
       return {
         chi,
-        people: branchPeople.map(person => ({
+        people: branchPeople.map((person) => ({
           person,
           father: parentMap.get(person.id)?.father,
           mother: parentMap.get(person.id)?.mother,
           spouses: spouseMap.get(person.id) || [],
           children: childrenMap.get(person.id) || [],
-          zodiacYear: person.birth_year ? getZodiacYear(person.birth_year) : undefined,
+          zodiacYear: person.birth_year
+            ? getZodiacYear(person.birth_year)
+            : undefined,
         })),
       };
     });

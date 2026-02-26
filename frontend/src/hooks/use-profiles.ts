@@ -6,9 +6,9 @@
  * @updated 2026-02-24
  */
 
-'use client';
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getProfiles,
   getProfile,
@@ -16,14 +16,14 @@ import {
   updateUserRole,
   updateLinkedPerson,
   updateEditRootPerson,
-} from '@/lib/supabase-data';
-import type { Profile, UserRole } from '@/types';
+} from "@/lib/supabase-data";
+import type { Profile, UserRole } from "@/types";
 
 // Query keys
 export const profileKeys = {
-  all: ['profiles'] as const,
-  lists: () => [...profileKeys.all, 'list'] as const,
-  details: () => [...profileKeys.all, 'detail'] as const,
+  all: ["profiles"] as const,
+  lists: () => [...profileKeys.all, "list"] as const,
+  details: () => [...profileKeys.all, "detail"] as const,
   detail: (id: string) => [...profileKeys.details(), id] as const,
 };
 
@@ -48,10 +48,15 @@ export function useProfile(userId: string | undefined) {
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: ({ userId, input }: { userId: string; input: Partial<Profile> }) =>
-      updateProfile(userId, input),
+    mutationFn: ({
+      userId,
+      input,
+    }: {
+      userId: string;
+      input: Partial<Profile>;
+    }) => updateProfile(userId, input),
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
       queryClient.invalidateQueries({ queryKey: profileKeys.detail(userId) });
@@ -76,8 +81,13 @@ export function useUpdateLinkedPerson() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, personId }: { userId: string; personId: string | null }) =>
-      updateLinkedPerson(userId, personId),
+    mutationFn: ({
+      userId,
+      personId,
+    }: {
+      userId: string;
+      personId: string | null;
+    }) => updateLinkedPerson(userId, personId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
     },
@@ -89,8 +99,13 @@ export function useUpdateEditRootPerson() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, personId }: { userId: string; personId: string | null }) =>
-      updateEditRootPerson(userId, personId),
+    mutationFn: ({
+      userId,
+      personId,
+    }: {
+      userId: string;
+      personId: string | null;
+    }) => updateEditRootPerson(userId, personId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
     },
